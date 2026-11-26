@@ -6,5 +6,5 @@ export interface Show {
   rating: string
   color: string
   summary: string
-  poster: string
+  poster: string | null
 }

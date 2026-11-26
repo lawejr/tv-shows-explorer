@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react'
+import { missingPoster } from './missingPoster'
 
 export interface Props {
-  src: string
+  src: string | null
   alt: string
   className?: string
 }
@@ -16,6 +17,7 @@ export function usePresenter(props: Props) {
 
   return {
     ...props,
+    src: props.src ?? missingPoster,
     imageRef,
     onLoad,
     onError,

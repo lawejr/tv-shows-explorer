@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { searchShows } from '../searchShows'
+import { searchShows } from './tasks/searchShows'
 import type { Show } from '../types'
 
 interface SearchState {

@@ -1,4 +1,4 @@
-import type { Show } from './types'
+import type { Show } from '../../types'
 
 interface SearchResult {
   show: {
@@ -12,20 +12,10 @@ interface SearchResult {
   }
 }
 
-export interface SearchShowsResult {
+interface SearchShowsResult {
   shows: Show[]
   genres: string[]
 }
-
-const missingPosterSvg = [
-  '<svg xmlns="http://www.w3.org/2000/svg" width="210" height="295">',
-  '<rect width="210" height="295" fill="#284b42"/>',
-  '<text x="105" y="150" text-anchor="middle" fill="#ede2c5" font-size="20" ',
-  'style="text-transform:uppercase">No cover</text>',
-  '</svg>',
-].join('')
-
-const missingPoster = `data:image/svg+xml,${encodeURIComponent(missingPosterSvg)}`
 
 export async function searchShows(query: string, signal: AbortSignal): Promise<SearchShowsResult> {
   const response = await fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(query)}`, {
@@ -47,7 +37,7 @@ export async function searchShows(query: string, signal: AbortSignal): Promise<S
       summary: show.summary
         ? new DOMParser().parseFromString(show.summary, 'text/html').body.textContent ?? ''
         : 'Описание пока отсутствует.',
-      poster: show.image?.medium ?? missingPoster,
+      poster: show.image?.medium ?? null,
       color: '#94a68a',
     }
   })
