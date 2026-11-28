@@ -4,7 +4,7 @@ import type { Props } from './usePresenter'
 import styles from './styles.module.css'
 
 export function ShowDetails(props: Props) {
-  const { show, previewKey, summaryRef, summaryStyle, metadata, genres, posterAlt } = usePresenter(props)
+  const { show, previewKey, setSummaryElement, summaryStyle, metadata, genres, posterAlt } = usePresenter(props)
 
   return (
     <aside className={styles['tv-corner']} aria-label="Описание выбранного сериала">
@@ -29,7 +29,7 @@ export function ShowDetails(props: Props) {
                   <h2>
                     {show.title}
                   </h2>
-                  <div ref={summaryRef} className={styles.summary}>
+                  <div ref={setSummaryElement} className={styles.summary}>
                     <p style={summaryStyle}>
                       {show.summary}
                     </p>

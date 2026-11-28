@@ -10,7 +10,7 @@ dist/
 dist-ssr/
 
 # Local environment files
-.env
+backend/.env
 .env.*
 !.env.example
 

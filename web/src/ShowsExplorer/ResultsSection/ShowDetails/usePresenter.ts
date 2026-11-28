@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { Show } from '../../types'
 
 export interface Props {
@@ -7,6 +7,9 @@ export interface Props {
 
 export function usePresenter({ show }: Props) {
   const summaryRef = useRef<HTMLDivElement>(null)
+  const setSummaryElement = useCallback((element: HTMLDivElement | null) => {
+    summaryRef.current = element
+  }, [])
   const [summaryLines, setSummaryLines] = useState(1)
 
   useLayoutEffect(() => {
@@ -25,7 +28,7 @@ export function usePresenter({ show }: Props) {
   }, [show?.id])
 
   return {
-    summaryRef,
+    setSummaryElement,
     summaryStyle: {
       WebkitLineClamp: summaryLines,
     },

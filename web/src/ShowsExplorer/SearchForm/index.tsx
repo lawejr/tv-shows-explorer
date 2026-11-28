@@ -1,9 +1,9 @@
-import { usePresenter } from "./usePresenter";
-import type { Props } from "./usePresenter";
-import styles from "./styles.module.css";
+import { usePresenter } from './usePresenter'
+import type { Props } from './usePresenter'
+import styles from './styles.module.css'
 
 export function SearchForm(props: Props) {
-  const { query, inputRef, onChange, onSubmit, suggestions, onKeyDown } = usePresenter(props);
+  const { query, setInputElement, onChange, onSubmit, suggestions, onKeyDown } = usePresenter(props)
 
   return (
     <form className={styles.counter} onSubmit={onSubmit}>
@@ -17,7 +17,7 @@ export function SearchForm(props: Props) {
       </label>
       <div className={styles.searchField}>
         <input
-          ref={inputRef}
+          ref={setInputElement}
           id="show-query"
           type="search"
           placeholder="Название сериала…"
@@ -31,7 +31,7 @@ export function SearchForm(props: Props) {
           <span>
             Например:
           </span>
-          {suggestions.map((item) => (
+          {suggestions.map(item => (
             <button key={item.title} type="button" onClick={item.onClick}>
               {item.title}
             </button>
@@ -39,5 +39,5 @@ export function SearchForm(props: Props) {
         </div>
       </div>
     </form>
-  );
+  )
 }

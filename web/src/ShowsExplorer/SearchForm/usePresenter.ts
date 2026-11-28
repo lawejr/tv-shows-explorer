@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useCallback, useRef } from 'react'
 import type { ChangeEvent, FormEvent, KeyboardEvent } from 'react'
 
 export interface Props {
@@ -8,6 +8,9 @@ export interface Props {
 
 export function usePresenter({ query, onSearch }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
+  const setInputElement = useCallback((element: HTMLInputElement | null) => {
+    inputRef.current = element
+  }, [])
   const onChange = (event: ChangeEvent<HTMLInputElement>) => onSearch(event.target.value)
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -27,7 +30,7 @@ export function usePresenter({ query, onSearch }: Props) {
 
   return {
     query,
-    inputRef,
+    setInputElement,
     onChange,
     onSubmit,
     suggestions,

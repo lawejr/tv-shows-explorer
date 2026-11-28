@@ -3,12 +3,12 @@ import type { Props } from './usePresenter'
 import styles from './styles.module.css'
 
 export function Poster(props: Props) {
-  const { src, alt, className, imageRef, onLoad, onError, loading, failed } = usePresenter(props)
+  const { src, alt, className, setImageElement, onLoad, onError, loading, failed } = usePresenter(props)
 
   return (
     <span className={`${styles.poster} ${className ?? ''}`} aria-busy={loading}>
       <img
-        ref={imageRef}
+        ref={setImageElement}
         src={src}
         alt={alt}
         onLoad={onLoad}

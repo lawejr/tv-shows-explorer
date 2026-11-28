@@ -11,14 +11,14 @@ export function usePresenter(props: Props) {
   const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading')
   const onLoad = () => setStatus('loaded')
   const onError = () => setStatus('error')
-  const imageRef = useCallback((image: HTMLImageElement | null) => {
+  const setImageElement = useCallback((image: HTMLImageElement | null) => {
     if (image?.complete) setStatus(image.naturalWidth > 0 ? 'loaded' : 'error')
   }, [])
 
   return {
     ...props,
     src: props.src ?? missingPoster,
-    imageRef,
+    setImageElement,
     onLoad,
     onError,
     loading: status === 'loading',

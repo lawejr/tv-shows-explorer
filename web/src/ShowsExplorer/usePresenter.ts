@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useShowSearch } from './logic/useShowSearch'
+import { useShowSearch } from './hooks/useShowSearch'
 
 const showsPerPage = 3
 
