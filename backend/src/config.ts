@@ -1,0 +1,23 @@
+const defaultPort = 3001
+const portPattern = /^\d+$/
+
+function readPort(value: string | undefined): number {
+  if (value === undefined || value === '') return defaultPort
+  if (!portPattern.test(value)) throw new Error('PORT должен быть положительным целым числом.')
+
+  const port = Number(value)
+  if (!Number.isSafeInteger(port) || port < 1 || port > 65535) {
+    throw new Error('PORT должен быть числом от 1 до 65535.')
+  }
+
+  return port
+}
+
+export const config = {
+  host: process.env.HOST || '127.0.0.1',
+  port: readPort(process.env.PORT),
+  tvmazeTimeoutMs: 10_000,
+  cacheTtlMs: 300_000,
+  cacheCleanupIntervalMs: 60_000,
+  defaultPageSize: 3,
+}

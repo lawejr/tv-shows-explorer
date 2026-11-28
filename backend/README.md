@@ -1,0 +1,45 @@
+# TV Shows Explorer Backend
+
+Сервер получает поисковую выдачу из TVmaze, хранит её в памяти процесса пять
+минут и возвращает уже отфильтрованную страницу результатов.
+
+## Запуск
+
+```bash
+cd backend
+npm install
+npm run dev
+```
+
+По умолчанию сервер слушает `http://127.0.0.1:3001`.
+
+| Переменная | Значение по умолчанию |
+| --- | --- |
+| `HOST` | `127.0.0.1` |
+| `PORT` | `3001` |
+
+Скопируйте `.env.example` в `.env` и измените значения при необходимости.
+
+## API и документация
+
+- `GET /api/shows?q=office&genre=Comedy&page=1&pageSize=3`
+- `GET /api/health`
+- `GET /api/openapi.json`
+- `GET /api/docs`
+
+Генерация спецификации:
+
+```bash
+npm run docs:generate
+```
+
+## Проверки
+
+```bash
+npm run typecheck
+npm run lint
+npm run test
+npm run build
+```
+
+Кеш хранится только в памяти одного процесса и очищается при его перезапуске.
