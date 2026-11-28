@@ -2,6 +2,7 @@ import request from 'supertest'
 import { describe, expect, it, vi } from 'vitest'
 import { createApp } from '../../app.js'
 import type { CachedSearch } from '../../integrations/tvmaze/searchShows.js'
+import type { Logger } from '../../logger/index.js'
 import { createCacheStore } from '../../stores/cacheStore.js'
 
 const data: CachedSearch = {
@@ -40,6 +41,25 @@ describe('GET /api/shows', () => {
     const app = createApp()
 
     await request(app).get('/api/health').expect(200, { status: 'ok' })
+  })
+
+  it('передаёт входящий запрос в абстрактный logger', async () => {
+    const logger: Logger = {
+      info: vi.fn(),
+      error: vi.fn(),
+    }
+    const app = createApp({ logger })
+
+    await request(app).get('/api/health').expect(200)
+
+    expect(logger.info).toHaveBeenCalledWith(
+      'Incoming API request',
+      expect.objectContaining({
+        method: 'GET',
+        path: '/api/health',
+        status: 200,
+      }),
+    )
   })
 
   it('публикует OpenAPI, Swagger UI и единый ответ 404', async () => {

@@ -1,23 +1,27 @@
 import express, { type Express } from 'express'
 import { config } from './config.js'
 import { AppError } from './errors/AppError.js'
-import { errorHandler } from './http/errorHandler.js'
+import { createErrorHandler } from './http/errorHandler.js'
+import { createRequestLogger } from './http/requestLogger.js'
 import { docsRouter } from './http/routes/docs.js'
 import { healthRouter } from './http/routes/health.js'
 import { createShowsRouter } from './http/routes/shows.js'
 import { createTvmazeClient, type CachedSearch, type TvmazeClient } from './integrations/tvmaze/searchShows.js'
 import { createCacheStore, type CacheStore } from './stores/cacheStore.js'
 import { createSearchShowsTask } from './tasks/searchShows/index.js'
+import { createConsoleLogger, type Logger } from './logger/index.js'
 
 export interface AppDependencies {
   cacheStore?: CacheStore<CachedSearch>
   tvmazeClient?: TvmazeClient
+  logger?: Logger
 }
 
 export function createApp(dependencies: AppDependencies = {}): Express {
   const app = express()
+  const logger = dependencies.logger ?? createConsoleLogger(config.loggingEnabled)
   const cacheStore = dependencies.cacheStore ?? createCacheStore<CachedSearch>(config.cacheTtlMs)
-  const tvmazeClient = dependencies.tvmazeClient ?? createTvmazeClient(config.tvmazeTimeoutMs)
+  const tvmazeClient = dependencies.tvmazeClient ?? createTvmazeClient(config.tvmazeTimeoutMs, logger)
   const searchShows = createSearchShowsTask(cacheStore, tvmazeClient)
 
   app.disable('x-powered-by')
@@ -25,13 +29,14 @@ export function createApp(dependencies: AppDependencies = {}): Express {
     response.set('Cache-Control', 'no-store')
     next()
   })
+  app.use('/api', createRequestLogger(logger))
   app.use('/api/shows', createShowsRouter(searchShows, config.defaultPageSize))
   app.use('/api/health', healthRouter)
   app.use('/api', docsRouter)
   app.use('/api', (_request, _response, next) => {
     next(new AppError(404, 'NOT_FOUND', 'API-маршрут не найден.'))
   })
-  app.use(errorHandler)
+  app.use(createErrorHandler(logger))
 
   return app
 }

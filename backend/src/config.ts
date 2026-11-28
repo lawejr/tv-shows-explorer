@@ -1,3 +1,5 @@
+import 'dotenv/config'
+
 const defaultPort = 3001
 const portPattern = /^\d+$/
 
@@ -13,6 +15,14 @@ function readPort(value: string | undefined): number {
   return port
 }
 
+function readBoolean(value: string | undefined, name: string): boolean {
+  if (value === undefined || value === '') return false
+  if (value === 'true') return true
+  if (value === 'false') return false
+
+  throw new Error(`${name} должен быть true или false.`)
+}
+
 export const config = {
   host: process.env.HOST || '127.0.0.1',
   port: readPort(process.env.PORT),
@@ -20,4 +30,5 @@ export const config = {
   cacheTtlMs: 300_000,
   cacheCleanupIntervalMs: 60_000,
   defaultPageSize: 3,
+  loggingEnabled: readBoolean(process.env.LOGGING_ENABLED, 'LOGGING_ENABLED'),
 }
