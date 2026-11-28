@@ -1,54 +1,28 @@
 import { useMemo, useState } from 'react'
 import { useShowSearch } from './logic/useShowSearch'
-import type { Show } from './types'
 
 const showsPerPage = 3
 
-interface PageResult {
-  shows: Show[]
-  count: number
-  selectedShow: Show | null
-}
-
-function getPageResult(matches: Show[], genre: string, page: number, selectedId: number | null): PageResult {
-  const start = (page - 1) * showsPerPage
-  const shows: Show[] = []
-  let count = 0
-  let selectedShow: Show | null = null
-
-  matches.forEach(show => {
-    if (genre === 'All' || show.genres.includes(genre)) {
-      if (count >= start && shows.length < showsPerPage) {
-        shows.push(show)
-        if (show.id === selectedId) {
-          selectedShow = show
-        }
-      }
-
-      count += 1
-    }
-  })
-
-  return {
-    shows,
-    count,
-    selectedShow,
-  }
-}
+const allGenres = 'All'
 
 export function usePresenter() {
   const [query, setQuery] = useState('')
-  const [genre, setGenre] = useState('All')
+  const [genre, setGenre] = useState(allGenres)
   const [page, setPage] = useState(1)
   const [selectedId, setSelectedId] = useState<number | null>(null)
-  const { matches, genres, isError, isLoading, resultKey, onRetry } = useShowSearch(query)
-  const pageResult = useMemo(
-    () => getPageResult(matches, genre, page, selectedId),
-    [matches, genre, page, selectedId],
+  const { matches, genres, meta, visibleGenre, isError, isLoading, resultKey, onRetry } = useShowSearch({
+    query,
+    genre: genre === allGenres ? null : genre,
+    page,
+    pageSize: showsPerPage,
+  })
+  const selectedShow = useMemo(
+    () => matches.find(show => show.id === selectedId) ?? null,
+    [matches, selectedId],
   )
   const onSearch = (value: string) => {
     setQuery(value)
-    setGenre('All')
+    setGenre(allGenres)
     setPage(1)
     setSelectedId(null)
   }
@@ -72,13 +46,14 @@ export function usePresenter() {
 
   return {
     query,
-    genre,
+    genre: visibleGenre ?? allGenres,
     genres,
-    page,
-    current: pageResult.shows,
-    selectedShow: pageResult.selectedShow,
-    count: pageResult.count,
-    pages: Math.ceil(pageResult.count / showsPerPage),
+    page: meta?.page ?? 1,
+    current: matches,
+    selectedShow,
+    count: meta?.total ?? 0,
+    pages: meta?.totalPages ?? 0,
+    nextPage: meta?.nextPage ?? null,
     hasResults: matches.length > 0,
     isSearching: isLoading && matches.length > 0,
     isError,

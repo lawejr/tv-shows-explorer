@@ -5,6 +5,7 @@ export interface Props {
   genre: string
   page: number
   pages: number
+  nextPage: number | null
   count: number
   resultKey: string
   onGenreChange: (genre: string) => void
@@ -33,8 +34,10 @@ export function usePresenter(p: Props) {
     })),
     countLabel: `${p.count} найдено`,
     first: p.page === 1,
-    last: p.page === p.pages,
+    last: p.nextPage === null,
     previous: () => p.onPageChange(p.page - 1),
-    next: () => p.onPageChange(p.page + 1),
+    next: () => {
+      if (p.nextPage !== null) p.onPageChange(p.nextPage)
+    },
   }
 }

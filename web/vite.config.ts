@@ -4,6 +4,13 @@ import faviconPlugin from 'vite-plugin-favicon-generator'
 
 export default defineConfig({
   base: '/tv-shows-explorer/',
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:3001',
+      },
+    },
+  },
   plugins: [
     react(),
     faviconPlugin({

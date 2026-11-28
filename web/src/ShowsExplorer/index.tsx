@@ -19,6 +19,7 @@ export function ShowsExplorer() {
             count={presenter.count}
             page={presenter.page}
             pages={presenter.pages}
+            nextPage={presenter.nextPage}
             resultKey={presenter.resultKey}
             onGenreChange={presenter.onGenreChange}
             onPageChange={presenter.onPageChange}
