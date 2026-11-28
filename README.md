@@ -1,7 +1,8 @@
 # TV Shows Explorer
 
-Учебный проект для поиска сериалов в TVmaze. Сейчас приложение реализовано на
-frontend: поиск, фильтрация по жанрам и пагинация. В будущем появится backend.
+Учебный проект для поиска сериалов в TVmaze. Frontend отображает результаты,
+а backend получает данные TVmaze, хранит кеш и выполняет фильтрацию с
+пагинацией.
 
 [Открыть приложение](https://lawejr.github.io/tv-shows-explorer/)
 
@@ -12,14 +13,15 @@ tv-shows-explorer/
 ├── web/             # frontend и его конфигурация
 │   ├── src/         # React-приложение
 │   └── proto/       # прототипы интерфейса
-├── backend/         # будущий backend
+├── backend/         # HTTP API, кеш и интеграция с TVmaze
 ├── course-tasks/    # домашние задания и таски
 ├── lecture-notes/   # конспекты лекций
 └── docs/            # документация и архитектурные правила
 ```
 
-Frontend отвечает за пользовательский интерфейс и клиентские сценарии,
-backend в дальнейшем — за серверную логику и API.
+Frontend отвечает за пользовательский интерфейс и клиентские сценарии.
+Backend отвечает за публичный HTTP API, обращение к TVmaze, кеш, фильтрацию и
+пагинацию.
 
 ## Frontend
 
@@ -29,24 +31,17 @@ backend в дальнейшем — за серверную логику и API.
 - TanStack Query
 - ESLint
 
-## Запуск
+## Запуск в разработке
+
+В первом терминале запустите backend:
 
 ```bash
+cd backend
 npm install
 npm run dev
 ```
 
-## Команды
-
-```bash
-npm run lint
-npm run build
-npm run preview
-```
-
-## Структура
-
-Команды запускаются из папки `web`:
+Во втором терминале запустите frontend:
 
 ```bash
 cd web
@@ -54,9 +49,34 @@ npm install
 npm run dev
 ```
 
-Для проверки и сборки используй `npm run lint`, `npm run build` и
-`npm run preview`.
+Vite проксирует запросы `/api` на `http://127.0.0.1:3001`. Для отдельного
+размещения frontend укажите origin backend в `VITE_API_BASE_URL`, например в
+`web/.env`:
+
+```env
+VITE_API_BASE_URL=https://api.example.com
+```
+
+## Команды
+
+Проверки frontend выполняются из `web/`:
+
+```bash
+npm run lint
+npm run build
+```
+
+Проверки backend выполняются из `backend/`:
+
+```bash
+npm run typecheck
+npm run lint
+npm run test
+npm run build
+```
+
+Интерактивная документация backend доступна по `http://127.0.0.1:3001/api/docs`.
 
 Правила устройства frontend описаны в
-[Simple Architecture](./docs/simple-architecture.md). Граница с будущим backend
-описана отдельно в [документации backend](./docs/backend-architecture.md).
+[Simple Architecture](./docs/simple-architecture.md). Граница frontend и backend
+описана в [документации backend](./docs/backend-architecture.md).
