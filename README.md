@@ -57,6 +57,9 @@ Vite проксирует запросы `/api` на `http://127.0.0.1:3001`. Д
 VITE_API_BASE_URL=https://api.example.com
 ```
 
+В этом случае на backend нужно установить соответствующий
+`CORS_ORIGIN=https://<origin-frontend>`.
+
 ## Команды
 
 Проверки frontend выполняются из `web/`:

@@ -18,6 +18,7 @@ npm run dev
 | `HOST` | `127.0.0.1` |
 | `PORT` | `3001` |
 | `LOGGING_ENABLED` | `false` |
+| `CORS_ORIGIN` | Не задан |
 
 Скопируйте `.env.example` в `.env` и измените значения при необходимости.
 
@@ -25,6 +26,10 @@ npm run dev
 `/api`, исходящие запросы к TVmaze и ответы внешнего API. Логирование зависит
 от интерфейса `Logger`; консольная реализация может быть заменена при создании
 приложения или TVmaze-клиента.
+
+Если frontend и backend размещены на разных origin, задайте `CORS_ORIGIN` как
+origin frontend, например `https://app.example.com`. В разработке это не нужно:
+Vite проксирует `/api` на backend.
 
 ## API и документация
 

@@ -23,6 +23,16 @@ function readBoolean(value: string | undefined, name: string): boolean {
   throw new Error(`${name} должен быть true или false.`)
 }
 
+function readCorsOrigin(value: string | undefined): string | undefined {
+  if (value === undefined || value === '') return undefined
+
+  try {
+    return new URL(value).origin
+  } catch {
+    throw new Error('CORS_ORIGIN должен быть корректным origin, например https://example.com.')
+  }
+}
+
 export const config = {
   host: process.env.HOST || '127.0.0.1',
   port: readPort(process.env.PORT),
@@ -31,4 +41,5 @@ export const config = {
   cacheCleanupIntervalMs: 60_000,
   defaultPageSize: 3,
   loggingEnabled: readBoolean(process.env.LOGGING_ENABLED, 'LOGGING_ENABLED'),
+  corsOrigin: readCorsOrigin(process.env.CORS_ORIGIN),
 }

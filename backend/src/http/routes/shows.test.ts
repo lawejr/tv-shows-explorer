@@ -62,6 +62,16 @@ describe('GET /api/shows', () => {
     )
   })
 
+  it('разрешает настроенный отдельный origin', async () => {
+    const app = createApp({ corsOrigin: 'https://frontend.example.com' })
+
+    const response = await request(app)
+      .get('/api/health')
+      .set('Origin', 'https://frontend.example.com')
+
+    expect(response.headers['access-control-allow-origin']).toBe('https://frontend.example.com')
+  })
+
   it('публикует OpenAPI, Swagger UI и единый ответ 404', async () => {
     const app = createApp()
 

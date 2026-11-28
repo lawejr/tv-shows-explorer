@@ -1,3 +1,4 @@
+import cors from 'cors'
 import express, { type Express } from 'express'
 import { config } from './config.js'
 import { AppError } from './errors/AppError.js'
@@ -15,16 +16,19 @@ export interface AppDependencies {
   cacheStore?: CacheStore<CachedSearch>
   tvmazeClient?: TvmazeClient
   logger?: Logger
+  corsOrigin?: string
 }
 
 export function createApp(dependencies: AppDependencies = {}): Express {
   const app = express()
   const logger = dependencies.logger ?? createConsoleLogger(config.loggingEnabled)
+  const corsOrigin = dependencies.corsOrigin ?? config.corsOrigin
   const cacheStore = dependencies.cacheStore ?? createCacheStore<CachedSearch>(config.cacheTtlMs)
   const tvmazeClient = dependencies.tvmazeClient ?? createTvmazeClient(config.tvmazeTimeoutMs, logger)
   const searchShows = createSearchShowsTask(cacheStore, tvmazeClient)
 
   app.disable('x-powered-by')
+  if (corsOrigin !== undefined) app.use(cors({ origin: corsOrigin }))
   app.use('/api', (_request, response, next) => {
     response.set('Cache-Control', 'no-store')
     next()
