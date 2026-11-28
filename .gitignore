@@ -4,6 +4,8 @@ node_modules/
 # Build output
 web/dist/
 web/dist-ssr/
+web/public/favicons/
+web/favicons/
 dist/
 dist-ssr/
 
