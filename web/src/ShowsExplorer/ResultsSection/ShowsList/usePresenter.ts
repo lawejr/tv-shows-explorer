@@ -1,42 +1,46 @@
-import type { Show } from '../../types'
-import styles from './styles.module.css'
+import type { Show } from "@/models/show";
+import styles from "./styles.module.css";
 
 export interface Props {
-  shows: Show[]
-  selectedShow: Show | null
-  page: number
-  isSearching: boolean
-  resultKey: string
-  onSelect: (id: number) => void
+  shows: Show[];
+  selectedShow: Show | null;
+  page: number;
+  isSearching: boolean;
+  resultKey: string;
+  onSelect: (id: number) => void;
+  favoriteIds: Set<number>;
+  onToggleFavorite: (show: Show) => void;
 }
 
-export function usePresenter(p: Props) {
+export function usePresenter(props: Props) {
   return {
-    hasShows: p.shows.length > 0,
-    isSearching: p.isSearching,
-    resultKey: p.resultKey,
-    status: p.isSearching ? 'Ищем новую подборку…' : 'Выберите кассету — посмотрите на экране',
-    tapeShelfClassName: `${styles['tape-shelf']} ${p.isSearching ? styles.searching : ''}`,
-    items: p.shows.map((show, index) => ({
+    hasShows: props.shows.length > 0,
+    isSearching: props.isSearching,
+    resultKey: props.resultKey,
+    status: props.isSearching ? "Ищем новую подборку…" : "Выберите кассету — посмотрите на экране",
+    tapeShelfClassName: `${styles["tape-shelf"]} ${props.isSearching ? styles.searching : ""}`,
+    items: props.shows.map((show, index) => ({
       show,
       index,
-      number: (p.page - 1) * 3 + index + 1,
-      selected: p.selectedShow?.id === show.id,
-      onSelect: p.onSelect,
+      number: (props.page - 1) * 3 + index + 1,
+      selected: props.selectedShow?.id === show.id,
+      onSelect: props.onSelect,
+      isFavorite: props.favoriteIds.has(show.id),
+      onToggleFavorite: props.onToggleFavorite,
     })),
     slots: [
       {
-        number: '01',
-        label: 'Ваша',
+        number: "01",
+        label: "Ваша",
       },
       {
-        number: '02',
-        label: 'Будущая',
+        number: "02",
+        label: "Будущая",
       },
       {
-        number: '03',
-        label: 'Коллекция',
+        number: "03",
+        label: "Коллекция",
       },
     ],
-  }
+  };
 }

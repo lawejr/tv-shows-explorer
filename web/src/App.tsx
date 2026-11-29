@@ -1,7 +1,5 @@
-import { ShowsExplorer } from './ShowsExplorer'
+import { ShowsExplorer } from "./ShowsExplorer";
 
 export default function App() {
-  return (
-    <ShowsExplorer />
-  )
+  return <ShowsExplorer />;
 }

@@ -1,6 +1,7 @@
 import js from '@eslint/js'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import eslintReact from '@eslint-react/eslint-plugin'
-import stylistic from '@stylistic/eslint-plugin'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
@@ -8,6 +9,78 @@ import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
   { ignores: ['dist'] },
+  {
+    files: ['**/*.{ts,tsx}'],
+    plugins: {
+      project: {
+        rules: {
+          'presenter-props': {
+            create(context) {
+              function check(node) {
+                if (node.params.length === 0) {
+                  return
+                }
+                const [param] = node.params
+                const type = param.typeAnnotation?.typeAnnotation
+                if (node.params.length !== 1 || param.type !== 'Identifier' || param.name !== 'props'
+                  || param.optional || type?.type !== 'TSTypeReference' || type.typeName.name !== 'Props') {
+                  context.report({ node: param, message: 'Используй сигнатуру usePresenter(props: Props).' })
+                }
+              }
+              return {
+                'FunctionDeclaration[id.name="usePresenter"]': check,
+                'VariableDeclarator[id.name="usePresenter"] > :matches(ArrowFunctionExpression, FunctionExpression)': check,
+              }
+            },
+          },
+          'multiline-if': {
+            create(context) {
+              function check(body) {
+                if (body.type !== 'BlockStatement' || body.loc.start.line === body.loc.end.line) {
+                  context.report({ node: body, message: 'Оформи ветку условия многострочным блоком в фигурных скобках.' })
+                }
+              }
+              return {
+                IfStatement(node) {
+                  check(node.consequent)
+                  if (node.alternate && node.alternate.type !== 'IfStatement') {
+                    check(node.alternate)
+                  }
+                },
+              }
+            },
+          },
+          'import-direction': {
+            create(context) {
+              const src = fileURLToPath(new URL('./src/', import.meta.url))
+              const dir = path.dirname(context.filename)
+              function check(node) {
+                const specifier = node.source?.value
+                if (typeof specifier !== 'string') {
+                  return
+                }
+                if (specifier.startsWith('../')) {
+                  context.report({ node, message: 'Для импорта вверх по дереву используй @/.' })
+                } else if (specifier.startsWith('@/')) {
+                  const relative = path.relative(dir, path.resolve(src, specifier.slice(2)))
+                  if (relative !== '..' && !relative.startsWith('..' + path.sep)) {
+                    context.report({ node, message: 'Для локального импорта используй ./.' })
+                  }
+                }
+              }
+              return { ImportDeclaration: check, ExportNamedDeclaration: check, ExportAllDeclaration: check,
+                ImportExpression: check }
+            },
+          },
+        },
+      },
+    },
+    rules: { 'project/multiline-if': 'error' },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: { 'project/import-direction': 'error', 'project/presenter-props': 'error' },
+  },
   {
     extends: [
       js.configs.recommended,
@@ -21,52 +94,8 @@ export default tseslint.config(
       ecmaVersion: 2022,
       globals: globals.browser,
     },
-    plugins: {
-      '@stylistic': stylistic,
-    },
     rules: {
       '@eslint-react/no-unnecessary-use-prefix': 'off',
-      '@stylistic/max-len': [
-        'error',
-        {
-          code: 120,
-          comments: 120,
-        },
-      ],
-      '@stylistic/list-style': [
-        'error',
-        {
-          overrides: {
-            ObjectExpression: {
-              singleLine: {
-                maxItems: 0,
-              },
-              multiLine: {
-                minItems: 1,
-              },
-            },
-          },
-        },
-      ],
-      '@stylistic/jsx-closing-tag-location': ['error', 'tag-aligned'],
-      '@stylistic/jsx-one-expression-per-line': ['error', { allow: 'none' }],
-      '@stylistic/jsx-wrap-multilines': [
-        'error',
-        {
-          declaration: 'parens-new-line',
-          assignment: 'parens-new-line',
-          return: 'parens-new-line',
-          arrow: 'parens-new-line',
-          condition: 'parens-new-line',
-          logical: 'parens-new-line',
-          prop: 'parens-new-line',
-          propertyValue: 'parens-new-line',
-        },
-      ],
-      '@stylistic/padding-line-between-statements': [
-        'error',
-        { blankLine: 'always', prev: '*', next: 'return' },
-      ],
     },
   },
 )

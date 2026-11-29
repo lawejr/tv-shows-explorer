@@ -1,16 +1,25 @@
-import { Header } from './Header'
-import { ResultsControls } from './ResultsControls'
-import { ResultsSection } from './ResultsSection'
-import { SearchForm } from './SearchForm'
-import { usePresenter } from './usePresenter'
-import styles from './styles.module.css'
+import { FavoritesPanel } from "./FavoritesPanel";
+import { Header } from "./Header";
+import { ResultsControls } from "./ResultsControls";
+import { ResultsSection } from "./ResultsSection";
+import { SearchForm } from "./SearchForm";
+import { Toast } from "./Toast";
+import { usePresenter } from "./usePresenter";
+import styles from "./styles.module.css";
 
 export function ShowsExplorer() {
-  const presenter = usePresenter()
+  const presenter = usePresenter();
 
   return (
     <main className={styles.room}>
-      <Header />
+      <Header favoriteCount={presenter.favorites.count} onToggleFavorites={presenter.onToggleFavorites} />
+      {presenter.favoritesOpen && (
+        <FavoritesPanel
+          shows={presenter.favorites.items}
+          onClose={presenter.onToggleFavorites}
+          onRemoveFavorite={presenter.favorites.onRemoveFavorite}
+        />
+      )}
       <div className={styles.resultsToolbar}>
         {presenter.hasResults ? (
           <ResultsControls
@@ -32,9 +41,7 @@ export function ShowsExplorer() {
                 Повторить запрос
               </button>
             )}
-            <span>
-              Введите название внизу или выберите один из примеров
-            </span>
+            <span>Введите название внизу или выберите один из примеров</span>
           </div>
         )}
       </div>
@@ -45,8 +52,15 @@ export function ShowsExplorer() {
         isSearching={presenter.isSearching}
         resultKey={presenter.resultKey}
         onSelect={presenter.onSelect}
+        favoriteIds={presenter.favorites.favoriteIds}
+        onToggleFavorite={presenter.favorites.onToggleFavorite}
       />
       <SearchForm query={presenter.query} onSearch={presenter.onSearch} />
+      <Toast
+        notifications={presenter.toastNotifications}
+        onDismiss={presenter.onDismissToast}
+        onRemove={presenter.onRemoveToast}
+      />
       <p className={styles.demoNote}>
         Данные сериалов —
         <a href="https://www.tvmaze.com/" target="_blank" rel="noreferrer">
@@ -54,5 +68,5 @@ export function ShowsExplorer() {
         </a>
       </p>
     </main>
-  )
+  );
 }

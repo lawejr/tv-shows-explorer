@@ -6,11 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "eslint . && npm run lint:styles && npm run format:styles:check",
+    "lint": "eslint . && npm run lint:styles && npm run format:check",
     "lint:styles": "stylelint \"src/**/*.module.css\"",
     "format:styles": "prettier --write \"src/**/*.css\"",
     "format:styles:check": "prettier --check \"src/**/*.css\"",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" vite.config.ts",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" vite.config.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.107.1",
@@ -21,7 +23,6 @@
     "@csstools/postcss-global-data": "^4.0.0",
     "@eslint-react/eslint-plugin": "^5.30.5",
     "@eslint/js": "^10.0.1",
-    "@stylistic/eslint-plugin": "^6.0.1",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

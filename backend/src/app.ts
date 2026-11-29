@@ -5,10 +5,12 @@ import { AppError } from './errors/AppError.js'
 import { createErrorHandler } from './http/errorHandler.js'
 import { createRequestLogger } from './http/requestLogger.js'
 import { docsRouter } from './http/routes/docs.js'
+import { createFavoritesRouter } from './http/routes/favorites.js'
 import { healthRouter } from './http/routes/health.js'
 import { createShowsRouter } from './http/routes/shows.js'
 import { createTvmazeClient, type CachedSearch, type TvmazeClient } from './integrations/tvmaze/searchShows.js'
 import { createCacheStore, type CacheStore } from './stores/cacheStore.js'
+import { createFavoriteStore, type FavoriteStore } from './stores/favoriteStore.js'
 import { createSearchShowsTask } from './tasks/searchShows/index.js'
 import { createConsoleLogger, type Logger } from './logger/index.js'
 
@@ -17,6 +19,7 @@ export interface AppDependencies {
   tvmazeClient?: TvmazeClient
   logger?: Logger
   corsOrigin?: string
+  favoriteStore?: FavoriteStore
 }
 
 export function createApp(dependencies: AppDependencies = {}): Express {
@@ -24,6 +27,7 @@ export function createApp(dependencies: AppDependencies = {}): Express {
   const logger = dependencies.logger ?? createConsoleLogger(config.loggingEnabled)
   const corsOrigin = dependencies.corsOrigin ?? config.corsOrigin
   const cacheStore = dependencies.cacheStore ?? createCacheStore<CachedSearch>(config.cacheTtlMs)
+  const favoriteStore = dependencies.favoriteStore ?? createFavoriteStore()
   const tvmazeClient = dependencies.tvmazeClient ?? createTvmazeClient(config.tvmazeTimeoutMs, logger)
   const searchShows = createSearchShowsTask(cacheStore, tvmazeClient)
 
@@ -34,7 +38,9 @@ export function createApp(dependencies: AppDependencies = {}): Express {
     next()
   })
   app.use('/api', createRequestLogger(logger))
+  app.use(express.json())
   app.use('/api/shows', createShowsRouter(searchShows, config.defaultPageSize))
+  app.use('/api/favorites', createFavoritesRouter(favoriteStore))
   app.use('/api/health', healthRouter)
   app.use('/api', docsRouter)
   app.use('/api', (_request, _response, next) => {

@@ -41,6 +41,18 @@
   color: #99c4b4;
 }
 
+.favoriteButton {
+  border: 1px solid #a8895f;
+  border-radius: 3px;
+  background: #312921;
+  color: #e0bf88;
+  cursor: pointer;
+  font: 9px monospace;
+  letter-spacing: 1px;
+  padding: 8px 10px;
+  text-transform: uppercase;
+}
+
 @media (--tablet-screen) {
   .room-caption {
     display: none;

@@ -1,42 +1,27 @@
-import { Poster } from '../Poster'
-import { usePresenter } from './usePresenter'
-import type { Props } from './usePresenter'
-import styles from './styles.module.css'
+import { Poster } from "@/ShowsExplorer/components/Poster";
+import { usePresenter } from "./usePresenter";
+import type { Props } from "./usePresenter";
+import styles from "./styles.module.css";
 
 export function ShowDetails(props: Props) {
-  const { show, previewKey, setSummaryElement, summaryStyle, metadata, genres, posterAlt } = usePresenter(props)
+  const { preview, setSummaryElement, summaryStyle } = usePresenter(props);
 
   return (
-    <aside className={styles['tv-corner']} aria-label="Описание выбранного сериала">
+    <aside className={styles["tv-corner"]} aria-label="Описание выбранного сериала">
       <div className={styles.crt}>
-        <div key={previewKey} className={styles['crt-glass']}>
-          <span className={styles['crt-osd']}>
-            Av 1 · Play ▷
-          </span>
-          <div className={styles['tape-preview']} aria-live="polite">
-            {show ? (
-              <div className={styles['tv-show']}>
-                <Poster
-                  key={show.poster}
-                  src={show.poster}
-                  alt={posterAlt}
-                  className={styles.poster}
-                />
+        <div key={preview?.id ?? "idle"} className={styles["crt-glass"]}>
+          <span className={styles["crt-osd"]}>Av 1 · Play ▷</span>
+          <div className={styles["tape-preview"]} aria-live="polite">
+            {preview ? (
+              <div className={styles["tv-show"]}>
+                <Poster key={preview.poster} src={preview.poster} alt={preview.posterAlt} className={styles.poster} />
                 <div>
-                  <small>
-                    {metadata}
-                  </small>
-                  <h2>
-                    {show.title}
-                  </h2>
+                  <small>{preview.metadata}</small>
+                  <h2>{preview.title}</h2>
                   <div ref={setSummaryElement} className={styles.summary}>
-                    <p style={summaryStyle}>
-                      {show.summary}
-                    </p>
+                    <p style={summaryStyle}>{preview.summary}</p>
                   </div>
-                  <small>
-                    {genres}
-                  </small>
+                  <small>{preview.genres}</small>
                 </div>
               </div>
             ) : (
@@ -56,33 +41,23 @@ export function ShowDetails(props: Props) {
           </div>
           <div className={styles.scanlines} aria-hidden="true" />
         </div>
-        <div className={styles['tv-bottom']} aria-hidden="true">
-          <span>
-            Trinitron / color Tv
-          </span>
+        <div className={styles["tv-bottom"]} aria-hidden="true">
+          <span>Trinitron / color Tv</span>
           <i />
           <i />
-          <b>
-            ●
-          </b>
+          <b>●</b>
         </div>
       </div>
       <div className={styles.vcr} aria-hidden="true">
-        <span>
-          Vhs hi-fi stereo
-        </span>
-        <div className={styles['cassette-bay']} />
-        <b>
-          00:00
-        </b>
+        <span>Vhs hi-fi stereo</span>
+        <div className={styles["cassette-bay"]} />
+        <b>00:00</b>
       </div>
-      <div className={styles['rental-sticker']}>
+      <div className={styles["rental-sticker"]}>
         Не забудьте
         <br />
-        <strong>
-          Ещё одну серию.
-        </strong>
+        <strong>Ещё одну серию.</strong>
       </div>
     </aside>
-  )
+  );
 }

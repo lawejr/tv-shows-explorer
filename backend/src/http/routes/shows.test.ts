@@ -83,6 +83,7 @@ describe('GET /api/shows', () => {
 
     expect(openApi.status).toBe(200)
     expect(openApi.body.paths['/api/shows']).toBeDefined()
+    expect(openApi.body.paths['/api/favorites']).toBeDefined()
     expect(docs.status).toBe(200)
     expect(docs.text).toContain('Swagger UI')
     expect(missingRoute.status).toBe(404)

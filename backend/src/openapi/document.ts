@@ -2,6 +2,7 @@ import { extendZodWithOpenApi, OpenAPIRegistry, OpenApiGeneratorV3 } from '@aste
 import { z } from 'zod'
 import { showSchema } from '../models/show.js'
 import { searchShowsResponseSchema } from '../tasks/searchShows/response.js'
+import { favoritesResponseSchema } from '../tasks/favorites/index.js'
 
 extendZodWithOpenApi(z)
 
@@ -32,6 +33,7 @@ registry.register('Show', showSchema)
 registry.register('SearchShowsResponse', searchShowsResponseSchema)
 registry.register('ApiError', errorSchema)
 registry.register('HealthResponse', healthResponseSchema)
+registry.register('FavoritesResponse', favoritesResponseSchema)
 
 registry.registerPath({
   method: 'get',
@@ -58,6 +60,58 @@ registry.registerPath({
     },
     504: {
       description: 'TVmaze не ответил вовремя',
+      content: { 'application/json': { schema: errorSchema } },
+    },
+  },
+})
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/favorites',
+  summary: 'Получить избранное',
+  responses: {
+    200: {
+      description: 'Список избранных сериалов',
+      content: { 'application/json': { schema: favoritesResponseSchema } },
+    },
+  },
+})
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/favorites',
+  summary: 'Добавить сериал в избранное',
+  request: {
+    body: {
+      content: { 'application/json': { schema: showSchema } },
+    },
+  },
+  responses: {
+    201: {
+      description: 'Обновлённый список избранного',
+      content: { 'application/json': { schema: favoritesResponseSchema } },
+    },
+    400: {
+      description: 'Некорректные данные сериала',
+      content: { 'application/json': { schema: errorSchema } },
+    },
+  },
+})
+
+registry.registerPath({
+  method: 'delete',
+  path: '/api/favorites/{id}',
+  summary: 'Удалить сериал из избранного',
+  request: {
+    params: z.object({ id: z.string().regex(/^[1-9]\d*$/) }),
+  },
+  responses: {
+    200: {
+      description: 'Обновлённый список избранного',
+      content: { 'application/json': { schema: favoritesResponseSchema } },
+    },
+    404: {
+      description: 'Сериал отсутствует в избранном',
       content: { 'application/json': { schema: errorSchema } },
     },
   },
