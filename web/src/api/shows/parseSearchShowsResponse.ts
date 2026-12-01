@@ -1,11 +1,7 @@
-import { isShow, type Show } from "@/models/show";
-import type { SearchMeta } from "./types";
+import { isShow } from "@/models/show";
+import type { SearchShowsResponse } from "./types";
 
-export function parseSearchShowsResponse(value: unknown): {
-  items: Show[];
-  genres: string[];
-  meta: SearchMeta;
-} {
+export function parseSearchShowsResponse(value: unknown): SearchShowsResponse {
   if (value === null || typeof value !== "object") {
     throw new Error("Backend вернул некорректный ответ.");
   }

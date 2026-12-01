@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { showsQueryOptions } from "@/api/shows";
+import { showsQueryOptions } from "../queries/showsQueryOptions";
 import type { SearchShowsParams } from "@/api/shows";
 import { useDebouncedValue } from "./useDebouncedValue";
 

@@ -15,13 +15,8 @@ export interface SearchShowsParams {
   pageSize: number;
 }
 
-export interface SearchShowsResult {
-  shows: Show[];
+export interface SearchShowsResponse {
+  items: Show[];
   genres: string[];
   meta: SearchMeta;
-}
-
-export interface SearchQueryData {
-  params: SearchShowsParams;
-  result: SearchShowsResult;
 }

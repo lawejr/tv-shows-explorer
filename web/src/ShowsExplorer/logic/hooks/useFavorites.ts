@@ -1,6 +1,10 @@
 import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { addFavorite, favoritesQueryKey, favoritesQueryOptions, removeFavorite } from "@/api/favorites";
+import type { FavoritesResult } from "@/api/favorites/types";
+import { favoritesQueryKey } from "@/core/query/keys/favorites";
+import { favoritesQueryOptions } from "@/queries/favorites/favoritesQueryOptions";
+import { addFavorite } from "@/tasks/favorites/addFavorite";
+import { removeFavorite } from "@/tasks/favorites/removeFavorite";
 import type { Show } from "@/models/show";
 import type { ToastAction } from "./useToast";
 
@@ -9,7 +13,7 @@ const emptyFavorites: Show[] = [];
 export function useFavorites(onSuccess: (message: string, action?: ToastAction) => void, onError: () => void) {
   const queryClient = useQueryClient();
   const query = useQuery(favoritesQueryOptions());
-  const save = async (data: Awaited<ReturnType<typeof addFavorite>>, message: string, action?: ToastAction) => {
+  const save = async (data: FavoritesResult, message: string, action?: ToastAction) => {
     await queryClient.cancelQueries({
       queryKey: favoritesQueryKey,
     });
@@ -22,7 +26,7 @@ export function useFavorites(onSuccess: (message: string, action?: ToastAction) 
     onError,
   });
   const { mutate: onRemoveFavorite } = useMutation({
-    mutationFn: (show: Show) => removeFavorite(show.id),
+    mutationFn: removeFavorite,
     onSuccess: (data, show) =>
       save(data, "Удалено из избранного", {
         label: "Вернуть",

@@ -84,6 +84,46 @@ export default tseslint.config(
                 ImportExpression: check }
             },
           },
+          'layer-imports': {
+            create(context) {
+              const src = fileURLToPath(new URL('./src/', import.meta.url))
+              const filename = path.resolve(context.filename)
+              const sourceFile = path.relative(src, filename).split(path.sep).join('/')
+              const isApi = sourceFile.startsWith('api/')
+              const isTask = sourceFile.startsWith('tasks/') || sourceFile.includes('/logic/tasks/')
+              const isUiLogic = sourceFile.includes('/logic/usePresenter.')
+                || sourceFile.includes('/logic/hooks/') || sourceFile.includes('/logic/queries/')
+                || sourceFile.startsWith('queries/')
+              function check(node) {
+                const specifier = node.source?.value
+                if (typeof specifier !== 'string') {
+                  return
+                }
+                const resolved = specifier.startsWith('@/')
+                  ? specifier.slice(2)
+                  : specifier.startsWith('.')
+                    ? path.relative(src, path.resolve(path.dirname(filename), specifier)).split(path.sep).join('/')
+                    : specifier
+                const runtime = node.importKind !== 'type' && node.exportKind !== 'type'
+                  && !(node.specifiers?.length > 0 && node.specifiers.every(specifier => specifier.importKind === 'type' || specifier.exportKind === 'type'))
+                const isReact = specifier === 'react' || specifier.startsWith('react/')
+                  || specifier === 'react-dom' || specifier.startsWith('react-dom/')
+                const isQuery = specifier.startsWith('@tanstack/react-query')
+                const uiPath = resolved.startsWith('ShowsExplorer/')
+                const taskPath = resolved.startsWith('tasks/') || resolved.includes('/logic/tasks/')
+                const queryPath = resolved.startsWith('queries/') || resolved.includes('/logic/queries/')
+                const hookPath = resolved.includes('/logic/hooks/')
+                if (isApi && (isReact || isQuery || taskPath || queryPath || uiPath)) {
+                  context.report({ node, message: 'API может зависеть только от транспорта и моделей.' })
+                } else if (isTask && (isReact || isQuery || queryPath || hookPath || resolved.includes('/logic/usePresenter'))) {
+                  context.report({ node, message: 'Task не должна зависеть от React, Query или UI-логики.' })
+                } else if (isUiLogic && runtime && resolved.startsWith('api/')) {
+                  context.report({ node, message: 'UI и Query-адаптеры вызывают Task, а не API напрямую.' })
+                }
+              }
+              return { ImportDeclaration: check, ExportNamedDeclaration: check, ExportAllDeclaration: check, ImportExpression: check }
+            },
+          },
         },
       },
     },
@@ -91,7 +131,7 @@ export default tseslint.config(
   },
   {
     files: ['src/**/*.{ts,tsx}'],
-    rules: { 'project/import-direction': 'error', 'project/presenter-props': 'error', 'project/presenter-location': 'error' },
+    rules: { 'project/import-direction': 'error', 'project/presenter-props': 'error', 'project/presenter-location': 'error', 'project/layer-imports': 'error' },
   },
   {
     extends: [
