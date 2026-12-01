@@ -1,5 +1,6 @@
 import { isShow } from "@/models/show";
 import type { FavoritesResult } from "./types";
+
 export function parseFavorites(value: unknown): FavoritesResult {
   if (value === null || typeof value !== "object") {
     throw new Error("Backend вернул некорректный ответ.");

@@ -1,4 +1,6 @@
 import type { Show } from "@/models/show";
+import { useFavoriteIds } from "@/ShowsExplorer/logic/hooks/useFavoriteIds";
+import { useFavoritesPending } from "@/ShowsExplorer/logic/hooks/useFavoritesPending";
 import styles from "@/ShowsExplorer/ResultsSection/ShowsList/styles.module.css";
 
 export interface Props {
@@ -8,12 +10,17 @@ export interface Props {
   isSearching: boolean;
   resultKey: string;
   onSelect: (id: number) => void;
-  favoriteIds: Set<number>;
-  onToggleFavorite: (show: Show) => void;
+  onAddFavorite: (show: Show) => void;
+  onRemoveFavorite: (show: Show) => void;
 }
 
 export function usePresenter(props: Props) {
+  const favorites = useFavoriteIds();
+  const pending = useFavoritesPending();
+  const favoriteDisabled = pending || favorites.isPending || favorites.isError;
   return {
+    favoriteError: favorites.isError,
+    onRetryFavorites: () => favorites.refetch(),
     hasShows: props.shows.length > 0,
     isSearching: props.isSearching,
     resultKey: props.resultKey,
@@ -25,8 +32,10 @@ export function usePresenter(props: Props) {
       number: (props.page - 1) * 3 + index + 1,
       selected: props.selectedShow?.id === show.id,
       onSelect: props.onSelect,
-      isFavorite: props.favoriteIds.has(show.id),
-      onToggleFavorite: props.onToggleFavorite,
+      isFavorite: favorites.data?.has(show.id) ?? false,
+      favoriteDisabled,
+      onAddFavorite: props.onAddFavorite,
+      onRemoveFavorite: props.onRemoveFavorite,
     })),
     slots: [
       {

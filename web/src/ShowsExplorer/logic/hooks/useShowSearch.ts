@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { showsQueryOptions } from "../queries/showsQueryOptions";
 import type { SearchShowsParams } from "@/api/shows";
+import { showsQueryOptions } from "@/ShowsExplorer/logic/queries/showsQueryOptions";
 import { useDebouncedValue } from "./useDebouncedValue";
 
 export function useShowSearch({ query: queryText, genre, page, pageSize }: SearchShowsParams) {

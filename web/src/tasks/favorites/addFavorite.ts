@@ -1,6 +1,9 @@
+import type { QueryClient } from "@tanstack/query-core";
 import { addFavorite as postFavorite } from "@/api/favorites";
-import type { Show } from "@/models/show";
 import type { FavoritesResult } from "@/api/favorites/types";
-export function addFavorite(show: Show): Promise<FavoritesResult> {
-  return postFavorite(show);
+import type { Show } from "@/models/show";
+import { commitFavoritesChange } from "./commitFavoritesChange";
+
+export function addFavorite(show: Show, client: QueryClient): Promise<FavoritesResult> {
+  return commitFavoritesChange(() => postFavorite(show), client);
 }

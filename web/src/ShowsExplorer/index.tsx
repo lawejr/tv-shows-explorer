@@ -1,10 +1,10 @@
+import { Toast } from "./components/Toast";
 import { FavoritesPanel } from "./FavoritesPanel";
 import { Header } from "./Header";
+import { usePresenter } from "./logic/usePresenter";
 import { ResultsControls } from "./ResultsControls";
 import { ResultsSection } from "./ResultsSection";
 import { SearchForm } from "./SearchForm";
-import { Toast } from "./Toast";
-import { usePresenter } from "./logic/usePresenter";
 import styles from "./styles.module.css";
 
 export function ShowsExplorer() {
@@ -12,13 +12,9 @@ export function ShowsExplorer() {
 
   return (
     <main className={styles.room}>
-      <Header favoriteCount={presenter.favorites.count} onToggleFavorites={presenter.onToggleFavorites} />
+      <Header onToggleFavorites={presenter.onToggleFavorites} />
       {presenter.favoritesOpen && (
-        <FavoritesPanel
-          shows={presenter.favorites.items}
-          onClose={presenter.onToggleFavorites}
-          onRemoveFavorite={presenter.favorites.onRemoveFavorite}
-        />
+        <FavoritesPanel onClose={presenter.onToggleFavorites} onRemoveFavorite={presenter.onRemoveFavorite} />
       )}
       <div className={styles.resultsToolbar}>
         {presenter.hasResults ? (
@@ -52,8 +48,8 @@ export function ShowsExplorer() {
         isSearching={presenter.isSearching}
         resultKey={presenter.resultKey}
         onSelect={presenter.onSelect}
-        favoriteIds={presenter.favorites.favoriteIds}
-        onToggleFavorite={presenter.favorites.onToggleFavorite}
+        onAddFavorite={presenter.onAddFavorite}
+        onRemoveFavorite={presenter.onRemoveFavorite}
       />
       <SearchForm query={presenter.query} onSearch={presenter.onSearch} />
       <Toast

@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import type { ToastNotification } from "@/ShowsExplorer/logic/hooks/useToast";
 
 export interface Props {
@@ -7,6 +8,7 @@ export interface Props {
 }
 
 export function usePresenter(props: Props) {
+  const usedActionsRef = useRef(new Set<number>());
   const layoutVersion = props.notifications.map((notification) => notification.id).join(",");
 
   return {
@@ -14,6 +16,10 @@ export function usePresenter(props: Props) {
       notification,
       layoutVersion,
       onAction: () => {
+        if (notification.isExiting || usedActionsRef.current.has(notification.id)) {
+          return;
+        }
+        usedActionsRef.current.add(notification.id);
         notification.action?.onClick();
         props.onDismiss(notification.id);
       },

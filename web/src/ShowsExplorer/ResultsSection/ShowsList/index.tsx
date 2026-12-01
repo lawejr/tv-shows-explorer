@@ -1,7 +1,7 @@
-import { ShowItem } from "./ShowItem";
-import { ShowsListDecoration } from "./ShowsListDecoration";
 import { usePresenter } from "./logic/usePresenter";
 import type { Props } from "./logic/usePresenter";
+import { ShowItem } from "./ShowItem";
+import { ShowsListDecoration } from "./ShowsListDecoration";
 import styles from "./styles.module.css";
 
 export function ShowsList(props: Props) {
@@ -15,6 +15,14 @@ export function ShowsList(props: Props) {
           {presenter.status}
         </small>
       </div>
+      {presenter.favoriteError && (
+        <p role="alert">
+          Избранное недоступно.{" "}
+          <button type="button" onClick={presenter.onRetryFavorites}>
+            Повторить
+          </button>
+        </p>
+      )}
       <div key={presenter.resultKey} className={presenter.tapeShelfClassName}>
         {presenter.hasShows
           ? presenter.items.map((item) => <ShowItem key={item.show.id} {...item} />)

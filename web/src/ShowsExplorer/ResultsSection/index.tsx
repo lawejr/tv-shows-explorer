@@ -1,7 +1,7 @@
-import { ShowDetails } from "./ShowDetails";
-import { ShowsList } from "./ShowsList";
 import { usePresenter } from "./logic/usePresenter";
 import type { Props } from "./logic/usePresenter";
+import { ShowDetails } from "./ShowDetails";
+import { ShowsList } from "./ShowsList";
 import styles from "./styles.module.css";
 
 export function ResultsSection(props: Props) {
@@ -17,8 +17,8 @@ export function ResultsSection(props: Props) {
         isSearching={presenter.isSearching}
         resultKey={presenter.resultKey}
         onSelect={presenter.onSelect}
-        favoriteIds={presenter.favoriteIds}
-        onToggleFavorite={presenter.onToggleFavorite}
+        onAddFavorite={presenter.onAddFavorite}
+        onRemoveFavorite={presenter.onRemoveFavorite}
       />
     </section>
   );

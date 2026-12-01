@@ -1,6 +1,9 @@
+import type { QueryClient } from "@tanstack/query-core";
 import { removeFavorite as deleteFavorite } from "@/api/favorites";
-import type { Show } from "@/models/show";
 import type { FavoritesResult } from "@/api/favorites/types";
-export function removeFavorite(show: Show): Promise<FavoritesResult> {
-  return deleteFavorite(show.id);
+import type { Show } from "@/models/show";
+import { commitFavoritesChange } from "./commitFavoritesChange";
+
+export function removeFavorite(show: Show, client: QueryClient): Promise<FavoritesResult> {
+  return commitFavoritesChange(() => deleteFavorite(show.id), client);
 }

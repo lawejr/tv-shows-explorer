@@ -1,7 +1,7 @@
-import { ToastItem } from "./ToastItem";
 import { usePresenter } from "./logic/usePresenter";
 import type { Props } from "./logic/usePresenter";
 import styles from "./styles.module.css";
+import { ToastItem } from "./ToastItem";
 
 export function Toast(props: Props) {
   const { items } = usePresenter(props);

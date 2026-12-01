@@ -7,8 +7,8 @@ export interface Props {
   isSearching: boolean;
   resultKey: string;
   onSelect: (id: number) => void;
-  favoriteIds: Set<number>;
-  onToggleFavorite: (show: Show) => void;
+  onAddFavorite: (show: Show) => void;
+  onRemoveFavorite: (show: Show) => void;
 }
 
 export function usePresenter(props: Props) {

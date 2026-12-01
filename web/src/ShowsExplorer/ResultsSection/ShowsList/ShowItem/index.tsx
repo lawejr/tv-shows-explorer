@@ -32,6 +32,7 @@ export function ShowItem(props: Props) {
         className={styles.favoriteButton}
         aria-label={presenter.isFavorite ? "Удалить из избранного" : "Добавить в избранное"}
         aria-pressed={presenter.isFavorite}
+        disabled={presenter.favoriteDisabled}
         onClick={presenter.onToggleFavorite}
       >
         ★

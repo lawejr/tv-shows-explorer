@@ -13,7 +13,7 @@ export function Header(props: Props) {
       </div>
       <span className={styles["room-caption"]}>◉ Открыто до последнего зрителя</span>
       <button className={styles.favoriteButton} type="button" onClick={presenter.onToggleFavorites}>
-        Избранное ({presenter.favoriteCount})
+        {presenter.favoriteLabel}
       </button>
     </header>
   );

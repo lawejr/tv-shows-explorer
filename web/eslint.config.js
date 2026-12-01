@@ -127,7 +127,7 @@ export default tseslint.config(
         },
       },
     },
-    rules: { 'project/multiline-if': 'error' },
+    rules: { 'project/multiline-if': 'error', 'padding-line-between-statements': ['error', { blankLine: 'always', prev: 'import', next: '*' }, { blankLine: 'any', prev: 'import', next: 'import' }] },
   },
   {
     files: ['src/**/*.{ts,tsx}'],

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
+import { useAddFavorite } from "./hooks/useAddFavorite";
+import { useRemoveFavorite } from "./hooks/useRemoveFavorite";
 import { useShowSearch } from "./hooks/useShowSearch";
-import { useFavorites } from "./hooks/useFavorites";
 import { useToast } from "./hooks/useToast";
 
 const showsPerPage = 3;
@@ -14,7 +15,12 @@ export function usePresenter() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [favoritesOpen, setFavoritesOpen] = useState(false);
   const toast = useToast();
-  const favorites = useFavorites(toast.showToast, () => toast.showToast("Не удалось изменить избранное"));
+  const onError = () => toast.showToast("Не удалось изменить избранное");
+  const add = useAddFavorite(() => toast.showToast("Добавлено в избранное"), onError);
+  const remove = useRemoveFavorite(
+    (show) => toast.showToast("Удалено из избранного", { label: "Вернуть", onClick: () => add.mutate(show) }),
+    onError,
+  );
   const { matches, genres, meta, visibleGenre, isError, isLoading, resultKey, onRetry } = useShowSearch({
     query,
     genre: genre === allGenres ? null : genre,
@@ -66,7 +72,8 @@ export function usePresenter() {
     onGenreChange,
     onPageChange,
     onSelect: setSelectedId,
-    favorites,
+    onAddFavorite: add.mutate,
+    onRemoveFavorite: remove.mutate,
     favoritesOpen,
     toastNotifications: toast.notifications,
     onDismissToast: toast.dismiss,

@@ -4,25 +4,35 @@ import type { Props } from "./logic/usePresenter";
 import styles from "./styles.module.css";
 
 export function FavoritesPanel(props: Props) {
-  const { items, onClose, onOverlayClick } = usePresenter(props);
+  const presenter = usePresenter(props);
 
   return (
-    <div className={styles.overlay} onClick={onOverlayClick}>
+    <div className={styles.overlay} onClick={presenter.onOverlayClick}>
       <aside className={styles.modal} aria-labelledby="favorites-title" aria-modal="true" role="dialog">
         <div className={styles.heading}>
           <h2 id="favorites-title">Избранное</h2>
-          <button type="button" onClick={onClose}>
+          <button type="button" onClick={presenter.onClose}>
             Закрыть
           </button>
         </div>
-        {items.length > 0 ? (
+        {presenter.isError && (
+          <p role="alert">
+            Не удалось загрузить избранное.{" "}
+            <button type="button" onClick={presenter.onRetry}>
+              Повторить
+            </button>
+          </p>
+        )}
+        {presenter.isLoading ? (
+          <p>Загружаем избранное…</p>
+        ) : !presenter.hasData ? null : presenter.items.length > 0 ? (
           <ul className={styles.list}>
-            {items.map((item) => (
+            {presenter.items.map((item) => (
               <li key={item.show.id} className={styles.item}>
                 <Poster className={styles.poster} src={item.show.poster} alt={`Постер сериала ${item.show.title}`} />
                 <div className={styles.info}>
                   <h3>{item.show.title}</h3>
-                  <button type="button" onClick={item.onRemove}>
+                  <button type="button" onClick={item.onRemove} disabled={presenter.pending || presenter.isError}>
                     Удалить
                   </button>
                 </div>
