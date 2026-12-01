@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef } from "react";
 import type { AnimationEvent } from "react";
-import type { ToastNotification } from "@/ShowsExplorer/hooks/useToast";
-import styles from "./styles.module.css";
+import type { ToastNotification } from "@/ShowsExplorer/logic/hooks/useToast";
+import styles from "@/ShowsExplorer/Toast/ToastItem/styles.module.css";
 
 export interface Props {
   notification: ToastNotification;

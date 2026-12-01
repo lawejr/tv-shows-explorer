@@ -1,7 +1,7 @@
 import { ShowItem } from "./ShowItem";
 import { ShowsListDecoration } from "./ShowsListDecoration";
-import { usePresenter } from "./usePresenter";
-import type { Props } from "./usePresenter";
+import { usePresenter } from "./logic/usePresenter";
+import type { Props } from "./logic/usePresenter";
 import styles from "./styles.module.css";
 
 export function ShowsList(props: Props) {

@@ -1,4 +1,4 @@
-import { usePresenter } from "./usePresenter";
+import { usePresenter } from "./logic/usePresenter";
 import styles from "./styles.module.css";
 
 export function ShowsListDecoration() {

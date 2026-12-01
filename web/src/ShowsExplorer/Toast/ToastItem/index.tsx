@@ -1,5 +1,5 @@
-import { usePresenter } from "./usePresenter";
-import type { Props } from "./usePresenter";
+import { usePresenter } from "./logic/usePresenter";
+import type { Props } from "./logic/usePresenter";
 
 export function ToastItem(props: Props) {
   const { setElement, containerProps } = usePresenter(props);

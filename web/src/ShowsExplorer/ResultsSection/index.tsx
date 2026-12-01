@@ -1,7 +1,7 @@
 import { ShowDetails } from "./ShowDetails";
 import { ShowsList } from "./ShowsList";
-import { usePresenter } from "./usePresenter";
-import type { Props } from "./usePresenter";
+import { usePresenter } from "./logic/usePresenter";
+import type { Props } from "./logic/usePresenter";
 import styles from "./styles.module.css";
 
 export function ResultsSection(props: Props) {

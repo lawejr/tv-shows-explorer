@@ -1,6 +1,6 @@
 import { Poster } from "@/ShowsExplorer/components/Poster";
-import { usePresenter } from "./usePresenter";
-import type { Props } from "./usePresenter";
+import { usePresenter } from "./logic/usePresenter";
+import type { Props } from "./logic/usePresenter";
 import styles from "./styles.module.css";
 
 export function ShowItem(props: Props) {

@@ -4,7 +4,7 @@ import { ResultsControls } from "./ResultsControls";
 import { ResultsSection } from "./ResultsSection";
 import { SearchForm } from "./SearchForm";
 import { Toast } from "./Toast";
-import { usePresenter } from "./usePresenter";
+import { usePresenter } from "./logic/usePresenter";
 import styles from "./styles.module.css";
 
 export function ShowsExplorer() {

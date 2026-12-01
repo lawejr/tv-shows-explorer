@@ -1,4 +1,4 @@
-import type { ToastNotification } from "@/ShowsExplorer/hooks/useToast";
+import type { ToastNotification } from "@/ShowsExplorer/logic/hooks/useToast";
 
 export interface Props {
   notifications: ToastNotification[];

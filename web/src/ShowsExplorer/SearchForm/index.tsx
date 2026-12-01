@@ -1,8 +1,9 @@
-import { usePresenter } from "./usePresenter";
-import type { Props } from "./usePresenter";
+import { usePresenter } from "./logic/usePresenter";
+import type { Props } from "./logic/usePresenter";
 import styles from "./styles.module.css";
 
 export function SearchForm(props: Props) {
+  // The refs rule treats property access on this Presenter result as reading a ref.
   const { query, setInputElement, onChange, onSubmit, suggestions, onKeyDown } = usePresenter(props);
 
   return (

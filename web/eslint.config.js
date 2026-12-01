@@ -14,6 +14,18 @@ export default tseslint.config(
     plugins: {
       project: {
         rules: {
+          'presenter-location': {
+            create(context) {
+              return {
+                Program(node) {
+                  if (path.basename(context.filename) === 'usePresenter.ts'
+                    && path.basename(path.dirname(context.filename)) !== 'logic') {
+                    context.report({ node, message: 'Размести Presenter в logic/usePresenter.ts.' })
+                  }
+                },
+              }
+            },
+          },
           'presenter-props': {
             create(context) {
               function check(node) {
@@ -79,7 +91,7 @@ export default tseslint.config(
   },
   {
     files: ['src/**/*.{ts,tsx}'],
-    rules: { 'project/import-direction': 'error', 'project/presenter-props': 'error' },
+    rules: { 'project/import-direction': 'error', 'project/presenter-props': 'error', 'project/presenter-location': 'error' },
   },
   {
     extends: [

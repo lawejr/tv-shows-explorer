@@ -1,5 +1,5 @@
 import type { Show } from "@/models/show";
-import styles from "./styles.module.css";
+import styles from "@/ShowsExplorer/ResultsSection/ShowsList/styles.module.css";
 
 export interface Props {
   shows: Show[];
