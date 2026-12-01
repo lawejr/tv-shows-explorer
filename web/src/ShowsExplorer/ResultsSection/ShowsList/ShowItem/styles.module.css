@@ -1,7 +1,9 @@
 .vhs-case {
   position: relative;
-  width: 165px;
-  height: 240px;
+  flex: 0 1 200px;
+  min-width: 0;
+  width: 200px;
+  aspect-ratio: 165 / 240;
 }
 
 .selectButton {
@@ -113,9 +115,12 @@
   border-radius: 50%;
   background: #1c2022dd;
   color: #d7ccb4;
-  font-size: 16px;
+  min-width: 36px;
+  min-height: 36px;
+  font-size: 20px;
   line-height: 1;
-  padding: 5px;
+  padding: 7px;
+  cursor: pointer;
 }
 
 .favoriteButton[aria-pressed="true"] {
@@ -124,15 +129,16 @@
 
 @media (--tablet-screen) {
   .vhs-case {
-    width: 125px;
-    height: 200px;
+    flex-basis: 145px;
+    width: 145px;
   }
 }
 
 @media (--mobile-screen) {
   .vhs-case {
-    width: 98px;
-    height: 158px;
+    flex-basis: 150px;
+    width: 150px;
+    aspect-ratio: 98 / 158;
   }
   .vhs-spine {
     width: 18px;
