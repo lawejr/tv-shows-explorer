@@ -16,5 +16,9 @@
 При изменении frontend-кода сначала прочитай [`web/AGENTS.md`](./web/AGENTS.md)
 и [`docs/simple-architecture.md`](./docs/simple-architecture.md).
 
+Для frontend источником актуальных правил служит `docs/simple-architecture.md`;
+исторические примеры конспектов не отменяют эти правила. При добавлении нового
+сценария проверяй всю цепочку View → Presenter → Task → API и область подписок.
+
 Backend-код размещай в `backend/`; отдельные правила для него будут добавлены
 при появлении backend-приложения.
