@@ -71,13 +71,21 @@ export default tseslint.config(
                 if (typeof specifier !== 'string') {
                   return
                 }
-                if (specifier.startsWith('../')) {
-                  context.report({ node, message: 'Для импорта вверх по дереву используй @/.' })
-                } else if (specifier.startsWith('@/')) {
-                  const relative = path.relative(dir, path.resolve(src, specifier.slice(2)))
-                  if (relative !== '..' && !relative.startsWith('..' + path.sep)) {
-                    context.report({ node, message: 'Для локального импорта используй ./.' })
+                if (!specifier.startsWith('.') && !specifier.startsWith('@/')) {
+                  return
+                }
+                const target = specifier.startsWith('@/') ? path.resolve(src, specifier.slice(2)) : path.resolve(dir, specifier)
+                const parts = path.relative(src, target).split(path.sep)
+                const logic = parts.lastIndexOf('logic')
+                if (logic > 0) {
+                  const owner = path.join(src, ...parts.slice(0, logic))
+                  const relative = path.relative(owner, context.filename).split(path.sep)
+                  if (relative.length > 1 && relative[0] !== 'logic') {
+                    context.report({ node, message: 'Каталог logic доступен только своему компоненту.' })
                   }
+                }
+                if (specifier.startsWith('@/') && parts[0] === 'ShowsExplorer') {
+                  context.report({ node, message: 'Для файлов внутри ShowsExplorer используй относительный путь.' })
                 }
               }
               return { ImportDeclaration: check, ExportNamedDeclaration: check, ExportAllDeclaration: check,
@@ -93,7 +101,7 @@ export default tseslint.config(
               const isTask = sourceFile.startsWith('tasks/') || sourceFile.includes('/logic/tasks/')
               const isUiLogic = sourceFile.includes('/logic/usePresenter.')
                 || sourceFile.includes('/logic/hooks/') || sourceFile.includes('/logic/queries/')
-                || sourceFile.startsWith('queries/')
+                || sourceFile.startsWith('queries/') || sourceFile.startsWith('hooks/')
               function check(node) {
                 const specifier = node.source?.value
                 if (typeof specifier !== 'string') {
@@ -112,8 +120,8 @@ export default tseslint.config(
                 const uiPath = resolved.startsWith('ShowsExplorer/')
                 const taskPath = resolved.startsWith('tasks/') || resolved.includes('/logic/tasks/')
                 const queryPath = resolved.startsWith('queries/') || resolved.includes('/logic/queries/')
-                const hookPath = resolved.includes('/logic/hooks/')
-                if (isApi && (isReact || isQuery || taskPath || queryPath || uiPath)) {
+                const hookPath = resolved.startsWith('hooks/') || resolved.includes('/logic/hooks/')
+                if (isApi && (isReact || isQuery || taskPath || queryPath || hookPath || uiPath)) {
                   context.report({ node, message: 'API может зависеть только от транспорта и моделей.' })
                 } else if (isTask && (isReact || isQuery || queryPath || hookPath || resolved.includes('/logic/usePresenter'))) {
                   context.report({ node, message: 'Task не должна зависеть от React, Query или UI-логики.' })

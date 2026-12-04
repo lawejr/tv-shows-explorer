@@ -1,4 +1,4 @@
-import { Poster } from "@/ShowsExplorer/components/Poster";
+import { Poster } from "../components/Poster";
 import { usePresenter } from "./logic/usePresenter";
 import type { Props } from "./logic/usePresenter";
 import styles from "./styles.module.css";

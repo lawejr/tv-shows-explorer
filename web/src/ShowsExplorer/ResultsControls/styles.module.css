@@ -95,3 +95,25 @@
     animation: none;
   }
 }
+.status {
+  font: 11px monospace;
+  letter-spacing: 2px;
+  padding: 8px 0 4px;
+  text-transform: uppercase;
+  overflow-y: auto;
+}
+
+.status span {
+  display: block;
+  margin-top: 9px;
+  font:
+    10px Arial,
+    sans-serif;
+  letter-spacing: 0.3px;
+  opacity: 0.6;
+  text-transform: none;
+}
+
+.status button {
+  text-transform: none;
+}

@@ -1,25 +1,21 @@
 import { useCallback, useRef } from "react";
 import type { ChangeEvent, KeyboardEvent, SubmitEvent } from "react";
+import { setSearchQuery, useShowSearchState } from "@/stores/showSearch";
 
-export interface Props {
-  query: string;
-  onSearch: (value: string) => void;
-}
-
-export function usePresenter(props: Props) {
-  const { query, onSearch } = props;
+export function usePresenter() {
+  const query = useShowSearchState((state) => state.query);
   const inputRef = useRef<HTMLInputElement>(null);
   const setInputElement = useCallback((element: HTMLInputElement | null) => {
     inputRef.current = element;
   }, []);
-  const onChange = (event: ChangeEvent<HTMLInputElement>) => onSearch(event.target.value);
+  const onChange = (event: ChangeEvent<HTMLInputElement>) => setSearchQuery(event.target.value);
   const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
   };
   const suggestions = ["Breaking Bad", "Game of Thrones", "Friends", "Sherlock", "The Office"].map((title) => ({
     title,
     onClick: () => {
-      onSearch(title);
+      setSearchQuery(title);
       inputRef.current?.focus();
     },
   }));
@@ -27,7 +23,7 @@ export function usePresenter(props: Props) {
     if (event.key !== "Escape") {
       return;
     }
-    onSearch("");
+    setSearchQuery("");
     inputRef.current?.focus();
   };
 

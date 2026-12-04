@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import type { ToastNotification } from "@/ShowsExplorer/logic/hooks/useToast";
+import type { ToastNotification } from "@/models/toast";
 
 export interface Props {
   notifications: ToastNotification[];

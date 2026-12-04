@@ -33,28 +33,6 @@
   }
 }
 
-.status {
-  font: 11px monospace;
-  letter-spacing: 2px;
-  padding: 8px 0 4px;
-  text-transform: uppercase;
-}
-
-.status span {
-  display: block;
-  margin-top: 9px;
-  font:
-    10px Arial,
-    sans-serif;
-  letter-spacing: 0.3px;
-  opacity: 0.6;
-  text-transform: none;
-}
-
-.status button {
-  text-transform: none;
-}
-
 .demoNote {
   font-size: 9px;
   color: #a49b89;
@@ -70,10 +48,6 @@
 
 .resultsToolbar > * {
   width: 100%;
-}
-
-.status {
-  overflow-y: auto;
 }
 
 @media (--mobile-screen) {

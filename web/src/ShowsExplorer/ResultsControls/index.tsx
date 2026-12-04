@@ -1,13 +1,26 @@
 import { usePresenter } from "./logic/usePresenter";
-import type { Props } from "./logic/usePresenter";
 import styles from "./styles.module.css";
 
-export function ResultsControls(props: Props) {
-  const presenter = usePresenter(props);
+export function ResultsControls() {
+  const presenter = usePresenter();
+
+  if (!presenter.hasResults) {
+    return (
+      <div className={styles.status} role="status">
+        {presenter.status}
+        {presenter.isError && (
+          <button type="button" onClick={() => presenter.onRetry()}>
+            Повторить запрос
+          </button>
+        )}
+        <span>Введите название внизу или выберите один из примеров</span>
+      </div>
+    );
+  }
 
   return (
     <div className={styles["room-controls"]}>
-      <div key={presenter.resultKey} className={styles["room-genres"]} role="group" aria-label="Жанры">
+      <div className={styles["room-genres"]} role="group" aria-label="Жанры">
         {presenter.genres.map((item) => (
           <button type="button" key={item.value} style={item.style} aria-pressed={item.selected} onClick={item.onClick}>
             {item.label}

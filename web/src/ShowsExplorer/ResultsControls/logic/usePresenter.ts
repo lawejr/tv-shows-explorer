@@ -1,47 +1,53 @@
 import type { CSSProperties } from "react";
+import { useShowSearch } from "@/hooks/shows/useShowSearch";
+import { setSearchGenre, setSearchPage } from "@/stores/showSearch";
 
-export interface Props {
-  genres: string[];
-  genre: string;
-  page: number;
-  pages: number;
-  nextPage: number | null;
-  count: number;
-  resultKey: string;
-  onGenreChange: (genre: string) => void;
-  onPageChange: (page: number) => void;
-}
+export function usePresenter() {
+  const search = useShowSearch();
+  const { meta, query } = search;
+  const page = meta?.page ?? 1;
+  const nextPage = meta?.nextPage ?? null;
+  let status = "Полка ждёт вашего запроса";
+  if (search.isLoading) {
+    status = "Ищем кассеты…";
+  } else if (search.isError) {
+    status = "Не удалось получить сериалы. Проверьте подключение и попробуйте ещё раз.";
+  } else if (query.trim()) {
+    status = `«${query.trim()}» — ничего не найдено`;
+  }
 
-export function usePresenter(props: Props) {
   return {
-    resultKey: props.resultKey,
-    genres: ["All", ...props.genres].map((value, index) => ({
+    hasResults: search.matches.length > 0,
+    status,
+    isError: search.isError,
+    onRetry: search.onRetry,
+    genres: [null, ...search.genres].map((value, index) => ({
       value,
-      label: value === "All" ? "Все жанры" : value,
-      selected: value === props.genre,
+      label: value ?? "Все жанры",
+      selected: value === search.visibleGenre,
       style: {
         "--genre-delay": `${index * 45}ms`,
       } as CSSProperties,
-      onClick: () => props.onGenreChange(value),
+      onClick: () => setSearchGenre(value),
     })),
     pages: Array.from(
       {
-        length: props.pages,
+        length: meta?.totalPages ?? 0,
       },
       (_, i) => ({
         value: i + 1,
         label: `Страница ${i + 1}`,
-        current: i + 1 === props.page,
-        onClick: () => props.onPageChange(i + 1),
+        current: i + 1 === page,
+        onClick: () => setSearchPage(i + 1),
       }),
     ),
-    countLabel: `${props.count} найдено`,
-    first: props.page === 1,
-    last: props.nextPage === null,
-    previous: () => props.onPageChange(props.page - 1),
+    countLabel: `${meta?.total ?? 0} найдено`,
+    first: page === 1,
+    last: nextPage === null,
+    previous: () => setSearchPage(page - 1),
     next: () => {
-      if (props.nextPage !== null) {
-        props.onPageChange(props.nextPage);
+      if (nextPage !== null) {
+        setSearchPage(nextPage);
       }
     },
   };

@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Show } from "@/models/show";
-import styles from "@/ShowsExplorer/ResultsSection/ShowsList/ShowItem/styles.module.css";
+import styles from "../styles.module.css";
 
 export interface Props {
   show: Show;

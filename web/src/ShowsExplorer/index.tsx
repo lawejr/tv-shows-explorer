@@ -17,41 +17,10 @@ export function ShowsExplorer() {
         <FavoritesPanel onClose={presenter.onToggleFavorites} onRemoveFavorite={presenter.onRemoveFavorite} />
       )}
       <div className={styles.resultsToolbar}>
-        {presenter.hasResults ? (
-          <ResultsControls
-            genres={presenter.genres}
-            genre={presenter.genre}
-            count={presenter.count}
-            page={presenter.page}
-            pages={presenter.pages}
-            nextPage={presenter.nextPage}
-            resultKey={presenter.resultKey}
-            onGenreChange={presenter.onGenreChange}
-            onPageChange={presenter.onPageChange}
-          />
-        ) : (
-          <div className={styles.status} role="status">
-            {presenter.status}
-            {presenter.isError && (
-              <button type="button" onClick={presenter.onRetry}>
-                Повторить запрос
-              </button>
-            )}
-            <span>Введите название внизу или выберите один из примеров</span>
-          </div>
-        )}
+        <ResultsControls />
       </div>
-      <ResultsSection
-        shows={presenter.current}
-        selectedShow={presenter.selectedShow}
-        page={presenter.page}
-        isSearching={presenter.isSearching}
-        resultKey={presenter.resultKey}
-        onSelect={presenter.onSelect}
-        onAddFavorite={presenter.onAddFavorite}
-        onRemoveFavorite={presenter.onRemoveFavorite}
-      />
-      <SearchForm query={presenter.query} onSearch={presenter.onSearch} />
+      <ResultsSection onAddFavorite={presenter.onAddFavorite} onRemoveFavorite={presenter.onRemoveFavorite} />
+      <SearchForm />
       <Toast
         notifications={presenter.toastNotifications}
         onDismiss={presenter.onDismissToast}

@@ -1,17 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-
-export interface ToastAction {
-  label: string;
-  onClick: () => void;
-}
-
-export interface ToastNotification {
-  id: number;
-  message: string;
-  durationMs: number;
-  isExiting: boolean;
-  action?: ToastAction;
-}
+import type { ToastAction, ToastNotification } from "@/models/toast";
 
 export function useToast() {
   const [notifications, setNotifications] = useState<ToastNotification[]>([]);

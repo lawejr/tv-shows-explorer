@@ -1,4 +1,4 @@
-import { useFavoritesCount } from "@/ShowsExplorer/logic/hooks/useFavoritesCount";
+import { useFavoritesCount } from "@/hooks/favorites/useFavoritesCount";
 
 export interface Props {
   onToggleFavorites: () => void;
