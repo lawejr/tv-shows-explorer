@@ -2,11 +2,15 @@
 node_modules/
 
 # Build output
+web/dist/
+web/dist-ssr/
+web/public/favicons/
+web/favicons/
 dist/
 dist-ssr/
 
 # Local environment files
-.env
+backend/.env
 .env.*
 !.env.example
 

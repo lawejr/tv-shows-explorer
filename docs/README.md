@@ -1,3 +1,5 @@
 # Документация
 
-Здесь будет храниться документация проекта.
+- [Simple Architecture](./simple-architecture.md) — правила устройства frontend;
+- [Граница frontend и backend](./backend-architecture.md) — распределение
+  ответственности и контракт поиска.
