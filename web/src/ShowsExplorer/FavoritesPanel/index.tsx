@@ -11,7 +11,7 @@ export function FavoritesPanel(props: Props) {
       <aside className={styles.modal} aria-labelledby="favorites-title" aria-modal="true" role="dialog">
         <div className={styles.heading}>
           <h2 id="favorites-title">Избранное</h2>
-          <button type="button" onClick={presenter.onClose}>
+          <button type="button" onClick={props.onClose}>
             Закрыть
           </button>
         </div>
@@ -32,7 +32,7 @@ export function FavoritesPanel(props: Props) {
                 <Poster className={styles.poster} src={item.show.poster} alt={`Постер сериала ${item.show.title}`} />
                 <div className={styles.info}>
                   <h3>{item.show.title}</h3>
-                  <button type="button" onClick={item.onRemove} disabled={presenter.pending || presenter.isError}>
+                  <button type="button" onClick={item.onRemove} disabled={presenter.removeDisabled}>
                     Удалить
                   </button>
                 </div>

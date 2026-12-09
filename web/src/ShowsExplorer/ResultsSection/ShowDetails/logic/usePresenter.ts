@@ -36,13 +36,11 @@ export function usePresenter(props: Props) {
       WebkitLineClamp: summaryLines,
     },
     preview: show && {
-      title: show.title,
-      poster: show.poster,
+      show,
       summary: show.summary ?? "Описание пока отсутствует.",
       metadata: `${show.premiered?.slice(0, 4) ?? "—"} · ★ ${show.rating ?? "—"}`,
       genres: show.genres.join(" / "),
       posterAlt: `Обложка ${show.title}`,
-      id: show.id,
     },
   };
 }

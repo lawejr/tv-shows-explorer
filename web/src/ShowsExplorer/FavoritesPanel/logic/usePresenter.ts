@@ -38,12 +38,11 @@ export function usePresenter(props: Props) {
 
   return {
     items,
-    pending,
+    removeDisabled: pending || query.isError,
     isLoading: query.isPending,
     hasData: shows !== undefined,
     isError: query.isError,
     onRetry: () => query.refetch(),
-    onClose,
     onOverlayClick: (event: MouseEvent<HTMLDivElement>) => {
       if (event.target === event.currentTarget) {
         onClose();

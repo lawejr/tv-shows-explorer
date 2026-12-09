@@ -22,8 +22,6 @@ export function usePresenter(props: Props) {
     favoriteError: favorites.isError,
     onRetryFavorites: () => favorites.refetch(),
     hasShows: props.shows.length > 0,
-    isSearching: props.isSearching,
-    resultKey: props.resultKey,
     status: props.isSearching ? "Ищем новую подборку…" : "Выберите кассету — посмотрите на экране",
     tapeShelfClassName: `${styles["tape-shelf"]} ${props.isSearching ? styles.searching : ""}`,
     items: props.shows.map((show, index) => ({
@@ -34,8 +32,13 @@ export function usePresenter(props: Props) {
       onSelect: props.onSelect,
       isFavorite: favorites.data?.has(show.id) ?? false,
       favoriteDisabled,
-      onAddFavorite: props.onAddFavorite,
-      onRemoveFavorite: props.onRemoveFavorite,
+      onToggleFavorite: () => {
+        if (favoriteDisabled) {
+          return;
+        }
+        const changeFavorite = favorites.data?.has(show.id) ? props.onRemoveFavorite : props.onAddFavorite;
+        changeFavorite(show);
+      },
     })),
     slots: [
       {

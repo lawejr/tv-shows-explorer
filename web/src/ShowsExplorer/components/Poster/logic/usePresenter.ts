@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import styles from "../styles.module.css";
 import { missingPoster } from "./missingPoster";
 
 export interface Props {
@@ -20,11 +21,16 @@ export function usePresenter(props: Props) {
   return {
     imageProps: {
       src: props.src ?? missingPoster,
-      alt: props.alt,
       onLoad,
       onError,
     },
     setImageElement,
-    status,
+    display: {
+      className: `${styles.poster} ${props.className ?? ""}`,
+      errorLabel: props.alt || "Обложка недоступна",
+      isLoading: status === "loading",
+      isError: status === "error",
+      imageClassName: status === "loaded" ? styles.image : styles.hidden,
+    },
   };
 }

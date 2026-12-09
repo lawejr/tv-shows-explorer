@@ -9,15 +9,20 @@ export function ShowDetails(props: Props) {
   return (
     <aside className={styles["tv-corner"]} aria-label="Описание выбранного сериала">
       <div className={styles.crt}>
-        <div key={preview?.id ?? "idle"} className={styles["crt-glass"]}>
+        <div key={preview?.show.id ?? "idle"} className={styles["crt-glass"]}>
           <span className={styles["crt-osd"]}>Av 1 · Play ▷</span>
           <div className={styles["tape-preview"]} aria-live="polite">
             {preview ? (
               <div className={styles["tv-show"]}>
-                <Poster key={preview.poster} src={preview.poster} alt={preview.posterAlt} className={styles.poster} />
+                <Poster
+                  key={preview.show.poster}
+                  src={preview.show.poster}
+                  alt={preview.posterAlt}
+                  className={styles.poster}
+                />
                 <div>
                   <small>{preview.metadata}</small>
-                  <h2>{preview.title}</h2>
+                  <h2>{preview.show.title}</h2>
                   <div ref={setSummaryElement} className={styles.summary}>
                     <p style={summaryStyle}>{preview.summary}</p>
                   </div>

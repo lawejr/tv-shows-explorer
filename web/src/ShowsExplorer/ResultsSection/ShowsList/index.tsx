@@ -8,7 +8,7 @@ export function ShowsList(props: Props) {
   const presenter = usePresenter(props);
 
   return (
-    <div className={styles["shelf-wall"]} aria-busy={presenter.isSearching}>
+    <div className={styles["shelf-wall"]} aria-busy={props.isSearching}>
       <div className={styles["shelf-label"]}>
         <span>Ваша подборка</span>
         <small role="status" aria-live="polite">
@@ -23,7 +23,7 @@ export function ShowsList(props: Props) {
           </button>
         </p>
       )}
-      <div key={presenter.resultKey} className={presenter.tapeShelfClassName}>
+      <div key={props.resultKey} className={presenter.tapeShelfClassName}>
         {presenter.hasShows
           ? presenter.items.map((item) => <ShowItem key={item.show.id} {...item} />)
           : presenter.slots.map((slot) => (

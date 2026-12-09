@@ -59,5 +59,6 @@ export function usePresenter(props: Props) {
       className: `${styles.toast} ${props.notification.isExiting ? styles.leaving : ""}`,
     },
     setElement,
+    actionLabel: props.notification.action?.label,
   };
 }
