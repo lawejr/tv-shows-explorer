@@ -7,6 +7,9 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 
+import { importX } from 'eslint-plugin-import-x'
+import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript'
+
 export default tseslint.config(
   { ignores: ['dist'] },
   {
@@ -139,7 +142,14 @@ export default tseslint.config(
   },
   {
     files: ['src/**/*.{ts,tsx}'],
-    rules: { 'project/import-direction': 'error', 'project/presenter-props': 'error', 'project/presenter-location': 'error', 'project/layer-imports': 'error' },
+    plugins: { 'import-x': importX },
+    settings: {
+      ...importX.flatConfigs.typescript.settings,
+      'import-x/resolver-next': [
+        createTypeScriptImportResolver({ project: fileURLToPath(new URL('./tsconfig.app.json', import.meta.url)) }),
+      ],
+    },
+    rules: { 'import-x/no-cycle': ['error', { includeTypes: true, ignoreExternal: true }], 'import-x/no-self-import': 'error', 'project/import-direction': 'error', 'project/presenter-props': 'error', 'project/presenter-location': 'error', 'project/layer-imports': 'error' },
   },
   {
     extends: [
