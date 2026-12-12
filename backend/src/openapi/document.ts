@@ -88,8 +88,8 @@ registry.registerPath({
   },
   responses: {
     201: {
-      description: 'Обновлённый список избранного',
-      content: { 'application/json': { schema: favoritesResponseSchema } },
+      description: 'Сохранённый сериал',
+      content: { 'application/json': { schema: showSchema } },
     },
     400: {
       description: 'Некорректные данные сериала',
@@ -107,8 +107,8 @@ registry.registerPath({
   },
   responses: {
     200: {
-      description: 'Обновлённый список избранного',
-      content: { 'application/json': { schema: favoritesResponseSchema } },
+      description: 'Удалённый сериал',
+      content: { 'application/json': { schema: showSchema } },
     },
     404: {
       description: 'Сериал отсутствует в избранном',

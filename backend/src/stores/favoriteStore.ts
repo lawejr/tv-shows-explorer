@@ -1,27 +1,32 @@
 import type { Show } from '../models/show.js'
 
+type Favorites = Record<number, Show | undefined>
+
 export interface FavoriteStore {
-  getAll(): Show[]
-  add(show: Show): Show[]
-  remove(id: number): Show[] | null
+  getAll(userEmail: string): Show[]
+  add(userEmail: string, show: Show): Show
+  remove(userEmail: string, id: number): Show | null
 }
 
 export function createFavoriteStore(): FavoriteStore {
-  const favorite: Record<string, Show> = {}
+  const favoritesByUser: Record<string, Favorites | undefined> = Object.create(null)
 
   return {
-    getAll() {
-      return Object.values(favorite)
+    getAll(userEmail) {
+      return Object.values(favoritesByUser[userEmail] ?? {}).filter(show => show !== undefined)
     },
-    add(show) {
-      favorite[show.id] = show
-      return Object.values(favorite)
+    add(userEmail, show) {
+      const favorites: Favorites = favoritesByUser[userEmail] ??= Object.create(null)
+      favorites[show.id] = show
+      return show
     },
-    remove(id) {
-      if (!Object.hasOwn(favorite, id)) return null
+    remove(userEmail, id) {
+      const favorites = favoritesByUser[userEmail]
+      if (favorites === undefined || favorites[id] === undefined) return null
 
-      delete favorite[id]
-      return Object.values(favorite)
+      const show = favorites[id]
+      delete favorites[id]
+      return show
     },
   }
 }
