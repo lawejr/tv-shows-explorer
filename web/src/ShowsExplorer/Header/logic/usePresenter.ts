@@ -1,4 +1,4 @@
-import { useFavoritesCount } from "@/hooks/favorites/useFavoritesCount";
+import { useFavoritesCount } from "./hooks/useFavoritesCount";
 
 export function usePresenter() {
   const count = useFavoritesCount();

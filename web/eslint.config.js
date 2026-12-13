@@ -83,8 +83,11 @@ export default tseslint.config(
                 if (logic > 0) {
                   const owner = path.join(src, ...parts.slice(0, logic))
                   const relative = path.relative(owner, context.filename).split(path.sep)
-                  if (relative.length > 1 && relative[0] !== 'logic') {
-                    context.report({ node, message: 'Каталог logic доступен только своему компоненту.' })
+                  const entry = parts.slice(logic + 1).join('/')
+                  const fromDescendant = relative.length > 1 && relative[0] !== '..' && relative[0] !== 'logic'
+                  const sharedEntry = entry === '' || entry === 'index' || entry === 'index.ts'
+                  if (relative.length > 1 && relative[0] !== 'logic' && !(fromDescendant && sharedEntry)) {
+                    context.report({ node, message: 'Дочерним компонентам доступен только общий вход logic владельца.' })
                   }
                 }
                 if (specifier.startsWith('@/') && parts[0] === 'ShowsExplorer') {
@@ -100,11 +103,11 @@ export default tseslint.config(
               const src = fileURLToPath(new URL('./src/', import.meta.url))
               const filename = path.resolve(context.filename)
               const sourceFile = path.relative(src, filename).split(path.sep).join('/')
+              const isInLayer = (file, layer) => file.split('/').includes(layer)
               const isApi = sourceFile.startsWith('api/')
-              const isTask = sourceFile.startsWith('tasks/') || sourceFile.includes('/logic/tasks/')
+              const isTask = isInLayer(sourceFile, 'tasks')
               const isUiLogic = sourceFile.includes('/logic/usePresenter.')
-                || sourceFile.includes('/logic/hooks/') || sourceFile.includes('/logic/queries/')
-                || sourceFile.startsWith('queries/') || sourceFile.startsWith('hooks/')
+                || isInLayer(sourceFile, 'hooks') || isInLayer(sourceFile, 'queries')
               function check(node) {
                 const specifier = node.source?.value
                 if (typeof specifier !== 'string') {
@@ -121,9 +124,9 @@ export default tseslint.config(
                   || specifier === 'react-dom' || specifier.startsWith('react-dom/')
                 const isQuery = specifier.startsWith('@tanstack/react-query')
                 const uiPath = resolved.startsWith('ShowsExplorer/')
-                const taskPath = resolved.startsWith('tasks/') || resolved.includes('/logic/tasks/')
-                const queryPath = resolved.startsWith('queries/') || resolved.includes('/logic/queries/')
-                const hookPath = resolved.startsWith('hooks/') || resolved.includes('/logic/hooks/')
+                const taskPath = isInLayer(resolved, 'tasks')
+                const queryPath = isInLayer(resolved, 'queries')
+                const hookPath = isInLayer(resolved, 'hooks')
                 if (isApi && (isReact || isQuery || taskPath || queryPath || hookPath || uiPath)) {
                   context.report({ node, message: 'API может зависеть только от транспорта и моделей.' })
                 } else if (isTask && (isReact || isQuery || queryPath || hookPath || resolved.includes('/logic/usePresenter'))) {

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import type { FavoritesResult } from "@/api/favorites/types";
-import { favoritesQueryOptions } from "@/queries/favorites/favoritesQueryOptions";
+import { favoritesQueryOptions } from "../../../logic";
 
 const selectItems = (data: FavoritesResult) => data.items;
 export function useFavoritesList() {

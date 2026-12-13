@@ -1,8 +1,8 @@
 import type { QueryClient } from "@tanstack/query-core";
 import { mutationOptions } from "@tanstack/react-query";
 import type { Show } from "@/models/show";
-import { addFavorite } from "@/tasks/favorites/addFavorite";
-import { removeFavorite } from "@/tasks/favorites/removeFavorite";
+import { addFavorite } from "../tasks/addFavorite";
+import { removeFavorite } from "../tasks/removeFavorite";
 
 const scope = { id: "favorites-write" };
 export const addFavoriteOptions = (client: QueryClient) =>

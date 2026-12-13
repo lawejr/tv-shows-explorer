@@ -1,7 +1,7 @@
-import { useFavoriteIds } from "@/hooks/favorites/useFavoriteIds";
-import { useFavoritesPending } from "@/hooks/favorites/useFavoritesPending";
 import type { Show } from "@/models/show";
+import { useFavoritesPending } from "../../../logic";
 import styles from "../styles.module.css";
+import { useFavoriteIds } from "./hooks/useFavoriteIds";
 
 export interface Props {
   shows: Show[];
