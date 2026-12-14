@@ -1,22 +1,42 @@
 import type { QueryClient } from "@tanstack/query-core";
-import type { FavoritesResult } from "@/api/favorites/types";
 import { favoritesQueryKey } from "@/core/query/keys/favorites";
+import type { Show } from "@/models/show";
+import { clearUnauthorizedSession, getSessionState } from "../../../logic";
+import type { SessionState } from "../../../logic";
 
 export async function commitFavoritesChange(
-  execute: () => Promise<FavoritesResult>,
+  execute: () => Promise<Show>,
   client: QueryClient,
-): Promise<FavoritesResult> {
-  await client.cancelQueries({ queryKey: favoritesQueryKey, exact: true });
+  session: SessionState,
+): Promise<Show> {
+  const query = { queryKey: favoritesQueryKey, exact: true } as const;
+  const isActive = () => {
+    const current = getSessionState();
+    return current?.id === session.id && !current.ending;
+  };
+
+  if (!isActive()) {
+    throw new Error("Сессия изменена.");
+  }
+
+  await client.cancelQueries(query);
+  if (!isActive()) {
+    throw new Error("Сессия изменена.");
+  }
+
   try {
     const result = await execute();
-    await client.cancelQueries({ queryKey: favoritesQueryKey, exact: true });
-    client.setQueryData(favoritesQueryKey, result);
+    if (isActive()) {
+      await client.cancelQueries(query);
+      if (isActive()) {
+        await client.invalidateQueries(query);
+      }
+    }
     return result;
   } catch (error) {
-    try {
-      await client.invalidateQueries({ queryKey: favoritesQueryKey, exact: true });
-    } catch {
-      // Preserve the original mutation error.
+    clearUnauthorizedSession(client, session.id, error);
+    if (isActive()) {
+      await client.invalidateQueries(query).catch(() => undefined);
     }
     throw error;
   }

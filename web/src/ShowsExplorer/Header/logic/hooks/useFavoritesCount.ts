@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import type { FavoritesResult } from "@/api/favorites/types";
-import { favoritesQueryOptions } from "../../../logic";
+import { useFavoritesQueryOptions } from "../../../logic";
 
 const selectCount = (data: FavoritesResult) => data.total;
 export function useFavoritesCount() {
-  return useQuery({ ...favoritesQueryOptions(), select: selectCount });
+  return useQuery({ ...useFavoritesQueryOptions(), select: selectCount });
 }

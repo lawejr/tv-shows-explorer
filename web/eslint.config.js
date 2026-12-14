@@ -80,7 +80,7 @@ export default tseslint.config(
                 const target = specifier.startsWith('@/') ? path.resolve(src, specifier.slice(2)) : path.resolve(dir, specifier)
                 const parts = path.relative(src, target).split(path.sep)
                 const logic = parts.lastIndexOf('logic')
-                if (logic > 0) {
+                if (logic >= 0) {
                   const owner = path.join(src, ...parts.slice(0, logic))
                   const relative = path.relative(owner, context.filename).split(path.sep)
                   const entry = parts.slice(logic + 1).join('/')
