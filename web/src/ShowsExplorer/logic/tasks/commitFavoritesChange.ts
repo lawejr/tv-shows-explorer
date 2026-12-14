@@ -2,14 +2,14 @@ import type { QueryClient } from "@tanstack/query-core";
 import { favoritesQueryKey } from "@/core/query/keys/favorites";
 import type { Show } from "@/models/show";
 import { clearUnauthorizedSession, getSessionState } from "../../../logic";
-import type { SessionState } from "../../../logic";
+import type { ConfirmedSession } from "../../../logic";
 
 export async function commitFavoritesChange(
   execute: () => Promise<Show>,
   client: QueryClient,
-  session: SessionState,
+  session: ConfirmedSession,
 ): Promise<Show> {
-  const query = { queryKey: favoritesQueryKey, exact: true } as const;
+  const query = { queryKey: favoritesQueryKey(session.user.email), exact: true } as const;
   const isActive = () => {
     const current = getSessionState();
     return current?.id === session.id && !current.ending;

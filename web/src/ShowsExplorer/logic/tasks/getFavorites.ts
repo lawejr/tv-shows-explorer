@@ -4,7 +4,8 @@ import { clearUnauthorizedSession, getSessionState } from "../../../logic";
 import type { SessionState } from "../../../logic";
 
 export async function getFavorites(client: QueryClient, session: SessionState, signal: AbortSignal) {
-  if (getSessionState()?.id !== session.id) {
+  const current = getSessionState();
+  if (current?.id !== session.id || current.ending) {
     throw new Error("Сессия изменена.");
   }
 

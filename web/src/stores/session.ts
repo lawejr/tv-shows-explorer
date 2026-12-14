@@ -1,48 +1,44 @@
+import { create } from "zustand";
+
 const storageKey = "tv-shows-explorer.session";
 
 export type SessionState = { id: number; ending: boolean };
 
 let nextId = 0;
-let token = sessionStorage.getItem(storageKey) || null;
-let current: SessionState | null = token ? allocateSession() : null;
-const listeners = new Set<() => void>();
+const useSessionStore = create<{ current: SessionState | null; token: string | null }>(() => {
+  const token = sessionStorage.getItem(storageKey) || null;
+  return { current: token ? allocateSession() : null, token };
+});
+
+export function useSessionState() {
+  return useSessionStore((state) => state.current);
+}
 
 export function getSessionState() {
-  return current;
+  return useSessionStore.getState().current;
 }
 
 export function getSessionToken() {
-  return token;
-}
-
-export function subscribeToSession(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+  return useSessionStore.getState().token;
 }
 
 export function allocateSession(): SessionState {
   return { id: nextId++, ending: false };
 }
 
-function publish(session: SessionState | null) {
-  current = session;
-  listeners.forEach((listener) => listener());
-}
-
 export function saveSession(session: SessionState, nextToken: string) {
   sessionStorage.setItem(storageKey, nextToken);
-  token = nextToken;
-  publish(session);
+  useSessionStore.setState({ current: session, token: nextToken });
 }
 
 export function removeSession() {
   sessionStorage.removeItem(storageKey);
-  token = null;
-  publish(null);
+  useSessionStore.setState({ current: null, token: null });
 }
 
 export function setSessionEnding(id: number, ending: boolean) {
+  const current = getSessionState();
   if (current?.id === id && current.ending !== ending) {
-    publish({ ...current, ending });
+    useSessionStore.setState({ current: { ...current, ending } });
   }
 }

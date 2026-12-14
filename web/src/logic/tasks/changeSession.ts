@@ -5,17 +5,24 @@ import { favoritesQueryKey } from "@/core/query/keys/favorites";
 import { allocateSession, getSessionState, removeSession, saveSession } from "@/stores/session";
 import { sessionUserKey } from "../sessionUserKey";
 
-function clearPrivateQueries(client: QueryClient, previousId: number | undefined) {
-  if (previousId !== undefined) {
-    client.removeQueries({ queryKey: sessionUserKey(previousId), exact: true });
+export function getConfirmedSessionUser(client: QueryClient, id: number) {
+  return client.getQueryData<SessionUser>(sessionUserKey(id));
+}
+
+function clearPrivateQueries(client: QueryClient, previousId: number) {
+  const user = getConfirmedSessionUser(client, previousId);
+  client.removeQueries({ queryKey: sessionUserKey(previousId), exact: true });
+  if (user) {
+    client.removeQueries({ queryKey: favoritesQueryKey(user.email), exact: true });
   }
-  client.removeQueries({ queryKey: favoritesQueryKey });
 }
 
 export function acceptSession(client: QueryClient, token: string, user: SessionUser) {
   const previous = getSessionState();
   const session = allocateSession();
-  clearPrivateQueries(client, previous?.id);
+  if (previous) {
+    clearPrivateQueries(client, previous.id);
+  }
   client.setQueryData(sessionUserKey(session.id), user);
   saveSession(session, token);
 }

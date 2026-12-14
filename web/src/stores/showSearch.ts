@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { create } from "zustand";
 
 type SearchState = {
   query: string;
@@ -21,16 +21,11 @@ function readSearchState(): SearchState {
   };
 }
 
-let state = readSearchState();
+const useSearchStore = create<SearchState>(readSearchState);
 let timer: ReturnType<typeof setTimeout> | undefined;
-const listeners = new Set<() => void>();
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
 
 function update(next: SearchState) {
+  const state = useSearchStore.getState();
   if (
     next.query === state.query &&
     next.params.query === state.params.query &&
@@ -41,8 +36,7 @@ function update(next: SearchState) {
     return;
   }
 
-  state = next;
-  listeners.forEach((listener) => listener());
+  useSearchStore.setState(next);
 }
 
 function commitSearch(next: SearchState) {
@@ -82,10 +76,11 @@ import.meta.hot?.dispose(() => {
 });
 
 export function useShowSearchState<T>(select: (state: SearchState) => T): T {
-  return useSyncExternalStore(subscribe, () => select(state));
+  return useSearchStore(select);
 }
 
 export function setSearchQuery(query: string) {
+  const state = useSearchStore.getState();
   clearTimeout(timer);
   const term = query.trim();
   const params = { ...state.params, query: term, genre: null, page: 1 };
@@ -99,12 +94,14 @@ export function setSearchQuery(query: string) {
 }
 
 export function setSearchGenre(genre: string | null) {
+  const state = useSearchStore.getState();
   if (state.query.trim() === state.params.query) {
     commitSearch({ ...state, params: { ...state.params, genre, page: 1 } });
   }
 }
 
 export function setSearchPage(page: number) {
+  const state = useSearchStore.getState();
   if (state.query.trim() === state.params.query) {
     commitSearch({ ...state, params: { ...state.params, page } });
   }

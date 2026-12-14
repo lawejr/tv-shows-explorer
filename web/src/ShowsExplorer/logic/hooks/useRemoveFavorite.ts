@@ -7,20 +7,23 @@ export function useRemoveFavorite(onSuccess: (show: Show) => void, onError: () =
   const client = useQueryClient();
   const { session } = useSession();
   const { mutate } = useMutation({
-    ...removeFavoriteOptions(client),
+    ...removeFavoriteOptions(client, session),
     onSuccess: (removedShow, variables) => {
-      if (getSessionState()?.id === variables.session.id) {
+      const current = getSessionState();
+      if (current?.id === variables.session.id && !current.ending) {
         onSuccess(removedShow);
       }
     },
     onError: (_error, variables) => {
-      if (getSessionState()?.id === variables.session.id) {
+      const current = getSessionState();
+      if (current?.id === variables.session.id && !current.ending) {
         onError();
       }
     },
   });
   return (show: Show) => {
-    if (session && !session.ending) {
+    const current = getSessionState();
+    if (session && current?.id === session.id && !current.ending) {
       mutate({ show, session });
     }
   };

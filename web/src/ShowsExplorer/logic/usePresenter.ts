@@ -5,9 +5,9 @@ import { useRemoveFavorite } from "./hooks/useRemoveFavorite";
 import { useToast } from "./hooks/useToast";
 
 export function usePresenter() {
-  const [favoritesOpen, setFavoritesOpen] = useState(false);
+  const [openForSession, setOpenForSession] = useState<number | null>(null);
   const { session } = useSession();
-  const toast = useToast();
+  const toast = useToast(session?.id ?? null);
   const onError = () => toast.showToast("Не удалось изменить избранное");
   const add = useAddFavorite(() => toast.showToast("Добавлено в избранное"), onError);
   const remove = useRemoveFavorite(
@@ -17,13 +17,13 @@ export function usePresenter() {
   return {
     onAddFavorite: add,
     onRemoveFavorite: remove,
-    favoritesOpen: favoritesOpen && session !== null && !session.ending,
+    favoritesOpen: session !== null && !session.ending && openForSession === session.id,
     toastNotifications: toast.notifications,
     onDismissToast: toast.dismiss,
     onRemoveToast: toast.remove,
     onToggleFavorites: () => {
       if (session && !session.ending) {
-        setFavoritesOpen((value) => !value);
+        setOpenForSession((current) => (current === session.id ? null : session.id));
       }
     },
   };

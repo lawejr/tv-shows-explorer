@@ -7,20 +7,23 @@ export function useAddFavorite(onSuccess: () => void, onError: () => void) {
   const client = useQueryClient();
   const { session } = useSession();
   const { mutate } = useMutation({
-    ...addFavoriteOptions(client),
+    ...addFavoriteOptions(client, session),
     onSuccess: (_show, variables) => {
-      if (getSessionState()?.id === variables.session.id) {
+      const current = getSessionState();
+      if (current?.id === variables.session.id && !current.ending) {
         onSuccess();
       }
     },
     onError: (_error, variables) => {
-      if (getSessionState()?.id === variables.session.id) {
+      const current = getSessionState();
+      if (current?.id === variables.session.id && !current.ending) {
         onError();
       }
     },
   });
   return (show: Show) => {
-    if (session && !session.ending) {
+    const current = getSessionState();
+    if (session && current?.id === session.id && !current.ending) {
       mutate({ show, session });
     }
   };

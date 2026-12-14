@@ -1,6 +1,11 @@
 import { useIsMutating } from "@tanstack/react-query";
-import { favoritesQueryKey } from "@/core/query/keys/favorites";
+import { favoritesMutationKey } from "@/core/query/keys/favorites";
+import { useSession } from "../../../logic";
 
 export function useFavoritesPending() {
-  return useIsMutating({ mutationKey: favoritesQueryKey }) > 0;
+  const { session } = useSession();
+  const pending = useIsMutating({
+    mutationKey: favoritesMutationKey(session?.user.email ?? null, session?.id ?? null),
+  });
+  return session !== null && pending > 0;
 }
