@@ -4,6 +4,11 @@
 а backend получает данные TVmaze, хранит кеш и выполняет фильтрацию с
 пагинацией.
 
+Каталог доступен гостям. Кнопка «Войти» в шапке открывает форму входа по email
+поверх каталога. После входа доступны персональное избранное и выход.
+Прямые ссылки вроде `/tv-shows-explorer/?q=office&genre=Comedy&page=2`
+восстанавливают параметры поиска.
+
 [Открыть приложение](https://lawejr.github.io/tv-shows-explorer/)
 
 ## Архитектура проекта
@@ -13,7 +18,7 @@ tv-shows-explorer/
 ├── web/             # frontend и его конфигурация
 │   ├── src/         # React-приложение
 │   └── proto/       # прототипы интерфейса
-├── backend/         # HTTP API, кеш и интеграция с TVmaze
+├── backend/         # HTTP API, сессии, избранное и интеграция с TVmaze
 ├── course-tasks/    # домашние задания и таски
 ├── lecture-notes/   # конспекты лекций
 └── docs/            # документация и архитектурные правила
@@ -29,6 +34,8 @@ Backend отвечает за публичный HTTP API, обращение к
 - TypeScript
 - Vite
 - TanStack Query
+- React Router
+- Zustand
 - ESLint
 
 ## Запуск в разработке

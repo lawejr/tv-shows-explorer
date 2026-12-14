@@ -34,9 +34,21 @@ Vite проксирует `/api` на backend.
 ## API и документация
 
 - `GET /api/shows?q=office&genre=Comedy&page=1&pageSize=3`
+- `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout`
+- `GET /api/favorites`, `POST /api/favorites`, `DELETE /api/favorites/:id`
 - `GET /api/health`
 - `GET /api/openapi.json`
 - `GET /api/docs`
+
+Для входа отправьте `{"email":"alice@example.com"}` в `POST /api/auth/login`.
+Передавайте полученный токен в заголовке `Authorization: Bearer <token>`
+при проверке сессии, выходе и работе с избранным. Поиск доступен гостям.
+В учебном сценарии сервер проверяет формат email. Владение адресом
+почты не подтверждается.
+
+Сессии и персональные списки избранного хранятся в памяти процесса. Выход
+отзывает текущий токен. Повторный вход под тем же email восстанавливает список
+до перезапуска backend. [Контракт API](../docs/backend-architecture.md)
 
 Генерация спецификации:
 
