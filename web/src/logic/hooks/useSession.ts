@@ -19,6 +19,7 @@ export function useSession() {
 
   return {
     session,
+    verificationPending: credentials !== null && user === undefined && query.isFetching,
     verificationFailed: credentials !== null && query.isError && !query.isFetching && !credentials.ending,
     retryVerification: query.refetch,
   };

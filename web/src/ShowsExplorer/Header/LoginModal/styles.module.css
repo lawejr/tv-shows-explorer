@@ -1,0 +1,52 @@
+.dialog {
+  width: min(calc(100% - 32px), 400px);
+  max-height: calc(100% - 32px);
+  padding: clamp(20px, 5vw, 36px);
+  border: 1px solid #735b42;
+  border-radius: 6px;
+  background: #231e1d;
+  color: #d7ccb4;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 65%);
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.heading {
+  margin: 0 0 8px;
+  color: #f6b6b5;
+  font-size: 32px;
+}
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #a8895f;
+  border-radius: 3px;
+  background: #191a1d;
+  color: #f3e8d0;
+}
+
+.submit {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #e0bf88;
+  border-radius: 3px;
+  background: #e0bf88;
+  color: #231e1d;
+}
+
+.cancel {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #735b42;
+  border-radius: 3px;
+  background: transparent;
+  color: #d7ccb4;
+}

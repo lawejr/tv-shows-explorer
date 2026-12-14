@@ -1,14 +1,15 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
 import type { Show } from "@/models/show";
 import { showsQueryOptions } from "@/queries/shows/showsQueryOptions";
-import { useShowSearchState } from "@/stores/showSearch";
+import { useCatalogSearchParams } from "./useCatalogSearchParams";
 
 const emptyShows: Show[] = [];
 const emptyGenres: string[] = [];
 
 export function useShowSearch() {
-  const searchState = useShowSearchState((state) => state);
-  const { query, params } = searchState;
+  const { query, params, commit } = useCatalogSearchParams();
+  const searchState = useMemo(() => ({ query, params }), [query, params]);
   const term = query.trim();
   const search = useQuery({
     ...showsQueryOptions(params),
@@ -22,6 +23,7 @@ export function useShowSearch() {
   return {
     query,
     searchState,
+    commit,
     matches: result?.shows ?? emptyShows,
     genres: result?.genres ?? emptyGenres,
     meta: result?.meta ?? null,

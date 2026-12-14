@@ -1,3 +1,4 @@
+import { Navigate, Route, Routes } from "react-router";
 import { usePresenter } from "./logic/usePresenter";
 import { ShowsExplorer } from "./ShowsExplorer";
 
@@ -11,7 +12,10 @@ export default function App() {
           Не удалось проверить сессию. <button onClick={onRetrySession}>Повторить</button>
         </div>
       )}
-      <ShowsExplorer />
+      <Routes>
+        <Route path="/" element={<ShowsExplorer />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </>
   );
 }
