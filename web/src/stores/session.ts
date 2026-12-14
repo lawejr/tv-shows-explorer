@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { safeSessionStorage } from "@/core/browserStorage";
 
 const storageKey = "tv-shows-explorer.session";
 
@@ -6,7 +7,7 @@ export type SessionState = { id: number; ending: boolean };
 
 let nextId = 0;
 const useSessionStore = create<{ current: SessionState | null; token: string | null }>(() => {
-  const token = sessionStorage.getItem(storageKey) || null;
+  const token = safeSessionStorage.getItem(storageKey) || null;
   return { current: token ? allocateSession() : null, token };
 });
 
@@ -27,12 +28,12 @@ export function allocateSession(): SessionState {
 }
 
 export function saveSession(session: SessionState, nextToken: string) {
-  sessionStorage.setItem(storageKey, nextToken);
+  safeSessionStorage.setItem(storageKey, nextToken);
   useSessionStore.setState({ current: session, token: nextToken });
 }
 
 export function removeSession() {
-  sessionStorage.removeItem(storageKey);
+  safeSessionStorage.removeItem(storageKey);
   useSessionStore.setState({ current: null, token: null });
 }
 
