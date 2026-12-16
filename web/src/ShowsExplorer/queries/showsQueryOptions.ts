@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { SearchShowsParams } from "@/api/shows/types";
 import { defaultQueryOptions } from "@/core/query/createQueryClient";
-import { searchShows } from "@/tasks/shows/searchShows";
+import { searchShows } from "../tasks/searchShows";
 
 export const showsQueryOptions = (params: SearchShowsParams) =>
   queryOptions({

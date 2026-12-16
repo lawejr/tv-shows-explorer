@@ -1,6 +1,6 @@
+import { useSession } from "@/hooks/useSession";
 import type { Show } from "@/models/show";
-import { useSession } from "../../../../logic";
-import { useFavoritesPending } from "../../../logic";
+import { useFavoritesPending } from "../../../hooks/useFavoritesPending";
 import styles from "../styles.module.css";
 import { useFavoriteIds } from "./hooks/useFavoriteIds";
 

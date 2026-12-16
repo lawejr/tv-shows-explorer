@@ -2,8 +2,8 @@ import type { QueryClient } from "@tanstack/query-core";
 import type { SessionUser } from "@/api/auth";
 import { HttpError } from "@/api/client";
 import { favoritesQueryKey } from "@/core/query/keys/favorites";
+import { sessionUserKey } from "@/core/query/keys/sessionUser";
 import { allocateSession, getSessionState, removeSession, saveSession } from "@/stores/session";
-import { sessionUserKey } from "../sessionUserKey";
 
 export function getConfirmedSessionUser(client: QueryClient, id: number) {
   return client.getQueryData<SessionUser>(sessionUserKey(id));

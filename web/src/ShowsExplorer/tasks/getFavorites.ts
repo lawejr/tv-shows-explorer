@@ -1,7 +1,8 @@
 import type { QueryClient } from "@tanstack/query-core";
 import { fetchFavorites } from "@/api/favorites";
-import { clearUnauthorizedSession, getSessionState } from "../../../logic";
-import type { SessionState } from "../../../logic";
+import { getSessionState } from "@/stores/session";
+import type { SessionState } from "@/stores/session";
+import { clearUnauthorizedSession } from "@/tasks/changeSession";
 
 export async function getFavorites(client: QueryClient, session: SessionState, signal: AbortSignal) {
   const current = getSessionState();

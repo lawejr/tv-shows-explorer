@@ -1,11 +1,8 @@
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { SessionUser } from "@/api/auth";
-import type { SessionState } from "@/stores/session";
+import { sessionUserKey } from "@/core/query/keys/sessionUser";
+import type { ConfirmedSession } from "@/models/session";
 import { useSessionState } from "@/stores/session";
-import { sessionUserKey } from "../sessionUserKey";
-import { restoreSession } from "../tasks/restoreSession";
-
-export type ConfirmedSession = SessionState & { user: SessionUser };
+import { restoreSession } from "@/tasks/restoreSession";
 
 export function useSession() {
   const client = useQueryClient();

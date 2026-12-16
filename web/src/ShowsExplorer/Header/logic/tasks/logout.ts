@@ -1,13 +1,8 @@
 import type { QueryClient } from "@tanstack/query-core";
 import { revokeSession } from "@/api/auth";
 import { favoritesQueryKey } from "@/core/query/keys/favorites";
-import {
-  clearSession,
-  clearUnauthorizedSession,
-  getConfirmedSessionUser,
-  getSessionState,
-  setSessionEnding,
-} from "../../../../logic";
+import { getSessionState, setSessionEnding } from "@/stores/session";
+import { clearSession, clearUnauthorizedSession, getConfirmedSessionUser } from "@/tasks/changeSession";
 
 export async function logout(client: QueryClient, id: number) {
   const session = getSessionState();

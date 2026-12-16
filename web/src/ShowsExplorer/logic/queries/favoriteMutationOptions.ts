@@ -1,8 +1,8 @@
 import type { QueryClient } from "@tanstack/query-core";
 import { mutationOptions } from "@tanstack/react-query";
 import { favoritesMutationKey } from "@/core/query/keys/favorites";
+import type { ConfirmedSession } from "@/models/session";
 import type { Show } from "@/models/show";
-import type { ConfirmedSession } from "../../../logic";
 import { addFavorite } from "../tasks/addFavorite";
 import { removeFavorite } from "../tasks/removeFavorite";
 

@@ -70,7 +70,7 @@ export default tseslint.config(
               const src = fileURLToPath(new URL('./src/', import.meta.url))
               const dir = path.dirname(context.filename)
               function check(node) {
-                const specifier = node.source?.value
+                const specifier = node.source?.value ?? node.expression?.value
                 if (typeof specifier !== 'string') {
                   return
                 }
@@ -81,13 +81,11 @@ export default tseslint.config(
                 const parts = path.relative(src, target).split(path.sep)
                 const logic = parts.lastIndexOf('logic')
                 if (logic >= 0) {
-                  const owner = path.join(src, ...parts.slice(0, logic))
-                  const relative = path.relative(owner, context.filename).split(path.sep)
-                  const entry = parts.slice(logic + 1).join('/')
-                  const fromDescendant = relative.length > 1 && relative[0] !== '..' && relative[0] !== 'logic'
-                  const sharedEntry = entry === '' || entry === 'index' || entry === 'index.ts'
-                  if (relative.length > 1 && relative[0] !== 'logic' && !(fromDescendant && sharedEntry)) {
-                    context.report({ node, message: 'Дочерним компонентам доступен только общий вход logic владельца.' })
+                  const owner = path.resolve(src, ...parts.slice(0, logic))
+                  const insideLogic = path.relative(owner, dir).split(path.sep)[0] === 'logic'
+                  const reexport = node.type === 'ExportNamedDeclaration' || node.type === 'ExportAllDeclaration'
+                  if (!insideLogic && (dir !== owner || reexport)) {
+                    context.report({ node, message: 'Папка logic приватна. Общий код размещай рядом с logic владельца.' })
                   }
                 }
                 if (specifier.startsWith('@/') && parts[0] === 'ShowsExplorer') {
@@ -95,7 +93,7 @@ export default tseslint.config(
                 }
               }
               return { ImportDeclaration: check, ExportNamedDeclaration: check, ExportAllDeclaration: check,
-                ImportExpression: check }
+                ImportExpression: check, TSImportType: check, TSExternalModuleReference: check }
             },
           },
           'layer-imports': {

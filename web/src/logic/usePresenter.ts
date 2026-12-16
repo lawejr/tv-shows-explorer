@@ -1,4 +1,4 @@
-import { useSession } from "./hooks/useSession";
+import { useSession } from "@/hooks/useSession";
 
 export function usePresenter() {
   const { verificationFailed, retryVerification } = useSession();

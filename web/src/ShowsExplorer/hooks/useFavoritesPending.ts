@@ -1,6 +1,6 @@
 import { useIsMutating } from "@tanstack/react-query";
 import { favoritesMutationKey } from "@/core/query/keys/favorites";
-import { useSession } from "../../../logic";
+import { useSession } from "@/hooks/useSession";
 
 export function useFavoritesPending() {
   const { session } = useSession();

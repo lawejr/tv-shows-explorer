@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { useShowSearch } from "../../logic";
+import { useShowSearch } from "../../hooks/useShowSearch";
 
 export function usePresenter() {
   const search = useShowSearch();

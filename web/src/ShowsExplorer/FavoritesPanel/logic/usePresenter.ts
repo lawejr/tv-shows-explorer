@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import type { MouseEvent } from "react";
 import type { Show } from "@/models/show";
-import { useFavoritesPending } from "../../logic";
+import { useFavoritesPending } from "../../hooks/useFavoritesPending";
 import { useFavoritesList } from "./hooks/useFavoritesList";
 
 export interface Props {

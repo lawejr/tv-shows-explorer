@@ -1,8 +1,9 @@
 import type { QueryClient } from "@tanstack/query-core";
 import { favoritesQueryKey } from "@/core/query/keys/favorites";
+import type { ConfirmedSession } from "@/models/session";
 import type { Show } from "@/models/show";
-import { clearUnauthorizedSession, getSessionState } from "../../../logic";
-import type { ConfirmedSession } from "../../../logic";
+import { getSessionState } from "@/stores/session";
+import { clearUnauthorizedSession } from "@/tasks/changeSession";
 
 export async function commitFavoritesChange(
   execute: () => Promise<Show>,

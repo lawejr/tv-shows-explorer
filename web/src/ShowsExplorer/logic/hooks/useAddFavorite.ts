@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useSession } from "@/hooks/useSession";
 import type { Show } from "@/models/show";
-import { getSessionState, useSession } from "../../../logic";
+import { getSessionState } from "@/stores/session";
 import { addFavoriteOptions } from "../queries/favoriteMutationOptions";
 
 export function useAddFavorite(onSuccess: () => void, onError: () => void) {

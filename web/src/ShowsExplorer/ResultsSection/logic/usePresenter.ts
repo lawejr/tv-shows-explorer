@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useShowSearch } from "../../logic";
+import { useShowSearch } from "../../hooks/useShowSearch";
 
 export function usePresenter() {
   const { matches, searchState, meta, isLoading, resultKey } = useShowSearch();

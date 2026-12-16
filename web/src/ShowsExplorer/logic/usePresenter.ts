@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSession } from "../../logic";
+import { useSession } from "@/hooks/useSession";
 import { useAddFavorite } from "./hooks/useAddFavorite";
 import { useRemoveFavorite } from "./hooks/useRemoveFavorite";
 import { useToast } from "./hooks/useToast";

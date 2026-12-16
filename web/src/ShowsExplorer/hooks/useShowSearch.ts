@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import type { Show } from "@/models/show";
-import { showsQueryOptions } from "@/queries/shows/showsQueryOptions";
+import { showsQueryOptions } from "../queries/showsQueryOptions";
 import { useCatalogSearchParams } from "./useCatalogSearchParams";
 
 const emptyShows: Show[] = [];
