@@ -7,6 +7,9 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 
+import { importX } from 'eslint-plugin-import-x'
+import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript'
+
 export default tseslint.config(
   { ignores: ['dist'] },
   {
@@ -67,7 +70,7 @@ export default tseslint.config(
               const src = fileURLToPath(new URL('./src/', import.meta.url))
               const dir = path.dirname(context.filename)
               function check(node) {
-                const specifier = node.source?.value
+                const specifier = node.source?.value ?? node.expression?.value
                 if (typeof specifier !== 'string') {
                   return
                 }
@@ -77,11 +80,12 @@ export default tseslint.config(
                 const target = specifier.startsWith('@/') ? path.resolve(src, specifier.slice(2)) : path.resolve(dir, specifier)
                 const parts = path.relative(src, target).split(path.sep)
                 const logic = parts.lastIndexOf('logic')
-                if (logic > 0) {
-                  const owner = path.join(src, ...parts.slice(0, logic))
-                  const relative = path.relative(owner, context.filename).split(path.sep)
-                  if (relative.length > 1 && relative[0] !== 'logic') {
-                    context.report({ node, message: 'Каталог logic доступен только своему компоненту.' })
+                if (logic >= 0) {
+                  const owner = path.resolve(src, ...parts.slice(0, logic))
+                  const insideLogic = path.relative(owner, dir).split(path.sep)[0] === 'logic'
+                  const reexport = node.type === 'ExportNamedDeclaration' || node.type === 'ExportAllDeclaration'
+                  if (!insideLogic && (dir !== owner || reexport)) {
+                    context.report({ node, message: 'Папка logic приватна. Общий код размещай рядом с logic владельца.' })
                   }
                 }
                 if (specifier.startsWith('@/') && parts[0] === 'ShowsExplorer') {
@@ -89,7 +93,7 @@ export default tseslint.config(
                 }
               }
               return { ImportDeclaration: check, ExportNamedDeclaration: check, ExportAllDeclaration: check,
-                ImportExpression: check }
+                ImportExpression: check, TSImportType: check, TSExternalModuleReference: check }
             },
           },
           'layer-imports': {
@@ -97,11 +101,11 @@ export default tseslint.config(
               const src = fileURLToPath(new URL('./src/', import.meta.url))
               const filename = path.resolve(context.filename)
               const sourceFile = path.relative(src, filename).split(path.sep).join('/')
+              const isInLayer = (file, layer) => file.split('/').includes(layer)
               const isApi = sourceFile.startsWith('api/')
-              const isTask = sourceFile.startsWith('tasks/') || sourceFile.includes('/logic/tasks/')
+              const isTask = isInLayer(sourceFile, 'tasks')
               const isUiLogic = sourceFile.includes('/logic/usePresenter.')
-                || sourceFile.includes('/logic/hooks/') || sourceFile.includes('/logic/queries/')
-                || sourceFile.startsWith('queries/') || sourceFile.startsWith('hooks/')
+                || isInLayer(sourceFile, 'hooks') || isInLayer(sourceFile, 'queries')
               function check(node) {
                 const specifier = node.source?.value
                 if (typeof specifier !== 'string') {
@@ -118,9 +122,9 @@ export default tseslint.config(
                   || specifier === 'react-dom' || specifier.startsWith('react-dom/')
                 const isQuery = specifier.startsWith('@tanstack/react-query')
                 const uiPath = resolved.startsWith('ShowsExplorer/')
-                const taskPath = resolved.startsWith('tasks/') || resolved.includes('/logic/tasks/')
-                const queryPath = resolved.startsWith('queries/') || resolved.includes('/logic/queries/')
-                const hookPath = resolved.startsWith('hooks/') || resolved.includes('/logic/hooks/')
+                const taskPath = isInLayer(resolved, 'tasks')
+                const queryPath = isInLayer(resolved, 'queries')
+                const hookPath = isInLayer(resolved, 'hooks')
                 if (isApi && (isReact || isQuery || taskPath || queryPath || hookPath || uiPath)) {
                   context.report({ node, message: 'API может зависеть только от транспорта и моделей.' })
                 } else if (isTask && (isReact || isQuery || queryPath || hookPath || resolved.includes('/logic/usePresenter'))) {
@@ -139,7 +143,14 @@ export default tseslint.config(
   },
   {
     files: ['src/**/*.{ts,tsx}'],
-    rules: { 'project/import-direction': 'error', 'project/presenter-props': 'error', 'project/presenter-location': 'error', 'project/layer-imports': 'error' },
+    plugins: { 'import-x': importX },
+    settings: {
+      ...importX.flatConfigs.typescript.settings,
+      'import-x/resolver-next': [
+        createTypeScriptImportResolver({ project: fileURLToPath(new URL('./tsconfig.app.json', import.meta.url)) }),
+      ],
+    },
+    rules: { 'import-x/no-cycle': ['error', { includeTypes: true, ignoreExternal: true }], 'import-x/no-self-import': 'error', 'project/import-direction': 'error', 'project/presenter-props': 'error', 'project/presenter-location': 'error', 'project/layer-imports': 'error' },
   },
   {
     extends: [

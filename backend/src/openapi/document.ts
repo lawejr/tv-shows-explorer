@@ -65,11 +65,86 @@ registry.registerPath({
   },
 })
 
+registry.registerComponent('securitySchemes', 'bearerAuth', {
+  type: 'http',
+  scheme: 'bearer',
+  description: 'Токен, выданный при входе по email.',
+})
+
+const sessionUserSchema = z.object({
+  email: z.email().openapi({ example: 'alice@example.com' }),
+})
+const unauthorizedResponse = {
+  description: 'Токен отсутствует или сессия недействительна',
+  content: {
+    'application/json': {
+      schema: errorSchema,
+      example: { error: { code: 'UNAUTHORIZED', message: 'Требуется вход.' } },
+    },
+  },
+}
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/auth/login',
+  summary: 'Войти по email',
+  request: {
+    body: {
+      required: true,
+      content: { 'application/json': { schema: sessionUserSchema } },
+    },
+  },
+  responses: {
+    200: {
+      description: 'Новый токен и пользователь с нормализованным email',
+      content: {
+        'application/json': {
+          schema: z.object({
+            token: z.string().openapi({ example: 'example-token' }),
+            user: sessionUserSchema,
+          }),
+        },
+      },
+    },
+    400: {
+      description: 'Некорректный email',
+      content: { 'application/json': { schema: errorSchema } },
+    },
+  },
+})
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/auth/me',
+  summary: 'Получить текущего пользователя',
+  security: [{ bearerAuth: [] }],
+  responses: {
+    200: {
+      description: 'Пользователь текущей сессии',
+      content: { 'application/json': { schema: z.object({ user: sessionUserSchema }) } },
+    },
+    401: unauthorizedResponse,
+  },
+})
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/auth/logout',
+  summary: 'Завершить текущую сессию',
+  security: [{ bearerAuth: [] }],
+  responses: {
+    204: { description: 'Токен текущей сессии отозван, тело ответа отсутствует' },
+    401: unauthorizedResponse,
+  },
+})
+
 registry.registerPath({
   method: 'get',
   path: '/api/favorites',
   summary: 'Получить избранное',
+  security: [{ bearerAuth: [] }],
   responses: {
+    401: unauthorizedResponse,
     200: {
       description: 'Список избранных сериалов',
       content: { 'application/json': { schema: favoritesResponseSchema } },
@@ -81,15 +156,18 @@ registry.registerPath({
   method: 'post',
   path: '/api/favorites',
   summary: 'Добавить сериал в избранное',
+  security: [{ bearerAuth: [] }],
   request: {
     body: {
+      required: true,
       content: { 'application/json': { schema: showSchema } },
     },
   },
   responses: {
+    401: unauthorizedResponse,
     201: {
-      description: 'Обновлённый список избранного',
-      content: { 'application/json': { schema: favoritesResponseSchema } },
+      description: 'Сохранённый сериал',
+      content: { 'application/json': { schema: showSchema } },
     },
     400: {
       description: 'Некорректные данные сериала',
@@ -102,13 +180,19 @@ registry.registerPath({
   method: 'delete',
   path: '/api/favorites/{id}',
   summary: 'Удалить сериал из избранного',
+  security: [{ bearerAuth: [] }],
   request: {
     params: z.object({ id: z.string().regex(/^[1-9]\d*$/) }),
   },
   responses: {
+    401: unauthorizedResponse,
     200: {
-      description: 'Обновлённый список избранного',
-      content: { 'application/json': { schema: favoritesResponseSchema } },
+      description: 'Удалённый сериал',
+      content: { 'application/json': { schema: showSchema } },
+    },
+    400: {
+      description: 'Некорректный идентификатор сериала',
+      content: { 'application/json': { schema: errorSchema } },
     },
     404: {
       description: 'Сериал отсутствует в избранном',

@@ -1,7 +1,8 @@
-import { useFavoriteIds } from "@/hooks/favorites/useFavoriteIds";
-import { useFavoritesPending } from "@/hooks/favorites/useFavoritesPending";
+import { useSession } from "@/hooks/useSession";
 import type { Show } from "@/models/show";
+import { useFavoritesPending } from "../../../hooks/useFavoritesPending";
 import styles from "../styles.module.css";
+import { useFavoriteIds } from "./hooks/useFavoriteIds";
 
 export interface Props {
   shows: Show[];
@@ -15,11 +16,12 @@ export interface Props {
 }
 
 export function usePresenter(props: Props) {
+  const { session } = useSession();
   const favorites = useFavoriteIds();
   const pending = useFavoritesPending();
-  const favoriteDisabled = pending || favorites.isPending || favorites.isError;
+  const favoriteDisabled = !session || session.ending || pending || favorites.isPending || favorites.isError;
   return {
-    favoriteError: favorites.isError,
+    favoriteError: Boolean(session && !session.ending && favorites.isError),
     onRetryFavorites: () => favorites.refetch(),
     hasShows: props.shows.length > 0,
     status: props.isSearching ? "Ищем новую подборку…" : "Выберите кассету — посмотрите на экране",

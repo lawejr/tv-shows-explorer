@@ -17,31 +17,31 @@ function toResponse(items: Show[]): FavoritesResponse {
   }
 }
 
-export function createGetFavoritesTask(store: FavoriteStore): () => FavoritesResponse {
-  return () => toResponse(store.getAll())
+export function createGetFavoritesTask(store: FavoriteStore): (userEmail: string) => FavoritesResponse {
+  return userEmail => toResponse(store.getAll(userEmail))
 }
 
-export function createAddFavoriteTask(store: FavoriteStore): (value: unknown) => FavoritesResponse {
-  return value => {
+export function createAddFavoriteTask(store: FavoriteStore): (userEmail: string, value: unknown) => Show {
+  return (userEmail, value) => {
     const parsed = showSchema.safeParse(value)
     if (!parsed.success) {
       throw new AppError(400, 'VALIDATION_ERROR', 'Некорректные данные сериала.')
     }
 
-    return toResponse(store.add(parsed.data))
+    return store.add(userEmail, parsed.data)
   }
 }
 
-export function createRemoveFavoriteTask(store: FavoriteStore): (id: string) => FavoritesResponse {
-  return value => {
+export function createRemoveFavoriteTask(store: FavoriteStore): (userEmail: string, id: string) => Show {
+  return (userEmail, value) => {
     const id = Number(value)
     if (!Number.isSafeInteger(id) || id < 1) {
       throw new AppError(400, 'VALIDATION_ERROR', 'Некорректный идентификатор сериала.')
     }
 
-    const items = store.remove(id)
-    if (items === null) throw new AppError(404, 'FAVORITE_NOT_FOUND', 'Сериал не найден в избранном.')
+    const show = store.remove(userEmail, id)
+    if (show === null) throw new AppError(404, 'FAVORITE_NOT_FOUND', 'Сериал не найден в избранном.')
 
-    return toResponse(items)
+    return show
   }
 }

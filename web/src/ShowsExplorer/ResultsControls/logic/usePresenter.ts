@@ -1,9 +1,22 @@
 import type { CSSProperties } from "react";
-import { useShowSearch } from "@/hooks/shows/useShowSearch";
-import { setSearchGenre, setSearchPage } from "@/stores/showSearch";
+import { useShowSearch } from "../../hooks/useShowSearch";
 
 export function usePresenter() {
   const search = useShowSearch();
+  const {
+    searchState: { params },
+    commit,
+  } = search;
+  const setSearchGenre = (genre: string | null) => {
+    if (search.query.trim() === params.query) {
+      commit({ ...params, genre, page: 1 });
+    }
+  };
+  const setSearchPage = (page: number) => {
+    if (search.query.trim() === params.query) {
+      commit({ ...params, page });
+    }
+  };
   const { meta, query } = search;
   const page = meta?.page ?? 1;
   const nextPage = meta?.nextPage ?? null;

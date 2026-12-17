@@ -82,8 +82,25 @@ describe('GET /api/shows', () => {
     ])
 
     expect(openApi.status).toBe(200)
-    expect(openApi.body.paths['/api/shows']).toBeDefined()
-    expect(openApi.body.paths['/api/favorites']).toBeDefined()
+    const { paths, components } = openApi.body
+    expect(components.securitySchemes.bearerAuth).toMatchObject({ type: 'http', scheme: 'bearer' })
+    expect(paths['/api/shows'].get.security).toBeUndefined()
+    expect(paths['/api/auth/login'].post.security).toBeUndefined()
+    for (const operation of [
+      paths['/api/auth/me'].get,
+      paths['/api/auth/logout'].post,
+      paths['/api/favorites'].get,
+      paths['/api/favorites'].post,
+      paths['/api/favorites/{id}'].delete,
+    ]) {
+      expect(operation.security).toEqual([{ bearerAuth: [] }])
+      expect(operation.responses[401]).toBeDefined()
+    }
+    expect(paths['/api/auth/logout'].post.responses[204].content).toBeUndefined()
+    expect(paths['/api/favorites'].post.responses[201].content['application/json'].schema)
+      .toEqual({ $ref: '#/components/schemas/Show' })
+    expect(paths['/api/favorites/{id}'].delete.responses[200].content['application/json'].schema)
+      .toEqual({ $ref: '#/components/schemas/Show' })
     expect(docs.status).toBe(200)
     expect(docs.text).toContain('Swagger UI')
     expect(missingRoute.status).toBe(404)

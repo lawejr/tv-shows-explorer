@@ -79,3 +79,37 @@
 .neon {
   margin: 0;
 }
+
+.account {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.email {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.accountRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.loginHint {
+  max-width: 24ch;
+  color: #c1b69f;
+  font-size: 13px;
+  line-height: 1.4;
+}

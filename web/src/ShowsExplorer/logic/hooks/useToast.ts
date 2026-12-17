@@ -1,8 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ToastAction, ToastNotification } from "@/models/toast";
 
-export function useToast() {
+export function useToast(sessionId: number | null) {
   const [notifications, setNotifications] = useState<ToastNotification[]>([]);
+  const [ownerId, setOwnerId] = useState(sessionId);
+  if (ownerId !== sessionId) {
+    setOwnerId(sessionId);
+    setNotifications([]);
+  }
+
   const nextIdRef = useRef(0);
   const timersRef = useRef(new Map<number, ReturnType<typeof window.setTimeout>>());
   const dismiss = useCallback((id: number) => {
@@ -50,8 +56,11 @@ export function useToast() {
   useEffect(() => {
     const timers = timersRef.current;
 
-    return () => timers.forEach((timer) => window.clearTimeout(timer));
-  }, []);
+    return () => {
+      timers.forEach((timer) => window.clearTimeout(timer));
+      timers.clear();
+    };
+  }, [sessionId]);
 
   return {
     notifications,

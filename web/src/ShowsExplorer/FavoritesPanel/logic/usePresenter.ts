@@ -1,8 +1,8 @@
 import { useEffect, useMemo } from "react";
 import type { MouseEvent } from "react";
-import { useFavoritesList } from "@/hooks/favorites/useFavoritesList";
-import { useFavoritesPending } from "@/hooks/favorites/useFavoritesPending";
 import type { Show } from "@/models/show";
+import { useFavoritesPending } from "../../hooks/useFavoritesPending";
+import { useFavoritesList } from "./hooks/useFavoritesList";
 
 export interface Props {
   onClose: () => void;
