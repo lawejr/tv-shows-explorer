@@ -1,4 +1,6 @@
+import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 import { useSession } from "@/hooks/useSession";
+import { newBlueRayDesignFlag } from "@/models/featureFlags";
 import type { Show } from "@/models/show";
 import { useFavoritesPending } from "../../../hooks/useFavoritesPending";
 import styles from "../styles.module.css";
@@ -17,6 +19,7 @@ export interface Props {
 
 export function usePresenter(props: Props) {
   const { session } = useSession();
+  const bluRay = useFeatureFlag(newBlueRayDesignFlag);
   const favorites = useFavoriteIds();
   const pending = useFavoritesPending();
   const favoriteDisabled = !session || session.ending || pending || favorites.isPending || favorites.isError;
@@ -24,10 +27,11 @@ export function usePresenter(props: Props) {
     favoriteError: Boolean(session && !session.ending && favorites.isError),
     onRetryFavorites: () => favorites.refetch(),
     hasShows: props.shows.length > 0,
-    status: props.isSearching ? "Ищем новую подборку…" : "Выберите кассету — посмотрите на экране",
+    status: props.isSearching ? "Ищем новую подборку…" : "Выберите сериал — посмотрите на экране",
     tapeShelfClassName: `${styles["tape-shelf"]} ${props.isSearching ? styles.searching : ""}`,
     items: props.shows.map((show, index) => ({
       show,
+      bluRay,
       index,
       number: (props.page - 1) * 3 + index + 1,
       selected: props.selectedShow?.id === show.id,

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
-import { clearSearchDraft, setSearchDraft } from "@/stores/showSearch";
-import { useCatalogSearchParams } from "../../hooks/useCatalogSearchParams";
+import { useCatalogSearchParams } from "../../../hooks/useCatalogSearchParams";
+import { clearSearchDraft, setSearchDraft } from "../../../stores/showSearch";
 
 export function useSearchInput() {
   const { params, query, locationKey, commit } = useCatalogSearchParams();

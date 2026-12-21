@@ -3,7 +3,7 @@ type StorageEntry = {
   pending: boolean;
 };
 
-function createBrowserStorage(kind: "localStorage" | "sessionStorage") {
+export function createBrowserStorage(kind: "localStorage" | "sessionStorage") {
   const memory = new Map<string, StorageEntry>();
 
   function write(key: string, value: string | null) {
@@ -44,6 +44,3 @@ function createBrowserStorage(kind: "localStorage" | "sessionStorage") {
     },
   };
 }
-
-export const safeLocalStorage = createBrowserStorage("localStorage");
-export const safeSessionStorage = createBrowserStorage("sessionStorage");

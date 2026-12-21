@@ -1,7 +1,8 @@
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import type { MouseEvent } from "react";
 import type { Show } from "@/models/show";
 import { useFavoritesPending } from "../../hooks/useFavoritesPending";
+import { useEscape } from "./hooks/useEscape";
 import { useFavoritesList } from "./hooks/useFavoritesList";
 
 export interface Props {
@@ -15,17 +16,7 @@ export function usePresenter(props: Props) {
   const pending = useFavoritesPending();
   const shows = query.data;
 
-  useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", closeOnEscape);
-
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [onClose]);
+  useEscape(onClose);
 
   const items = useMemo(
     () =>
