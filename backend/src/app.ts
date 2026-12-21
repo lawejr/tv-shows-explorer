@@ -3,6 +3,7 @@ import express, { type Express } from 'express'
 import { config } from './config.js'
 import { AppError } from './errors/AppError.js'
 import { createErrorHandler } from './http/errorHandler.js'
+import { createFeatureFlagsRouter } from './http/routes/featureFlags.js'
 import { createRequestLogger } from './http/requestLogger.js'
 import { createAuthRouter } from './http/routes/auth.js'
 import { docsRouter } from './http/routes/docs.js'
@@ -11,9 +12,11 @@ import { healthRouter } from './http/routes/health.js'
 import { createShowsRouter } from './http/routes/shows.js'
 import { createTvmazeClient, type CachedSearch, type TvmazeClient } from './integrations/tvmaze/searchShows.js'
 import { createCacheStore, type CacheStore } from './stores/cacheStore.js'
+import { createFeatureFlagStore } from './stores/featureFlagStore.js'
 import { createFavoriteStore, type FavoriteStore } from './stores/favoriteStore.js'
 import { createSessionStore } from './stores/sessionStore.js'
 import { createAuthTasks } from './tasks/auth/index.js'
+import { createFeatureFlagTasks } from './tasks/featureFlags/index.js'
 import { createSearchShowsTask } from './tasks/searchShows/index.js'
 import { createConsoleLogger, type Logger } from './logger/index.js'
 
@@ -46,6 +49,8 @@ export function createApp(dependencies: AppDependencies = {}): Express {
   app.use('/api/shows', createShowsRouter(searchShows, config.defaultPageSize))
   app.use('/api/auth', createAuthRouter(authTasks))
   app.use('/api/favorites', createFavoritesRouter(favoriteStore, authTasks.getCurrentUser))
+  const flags = createFeatureFlagTasks(createFeatureFlagStore())
+  app.use('/api/feature-flags', createFeatureFlagsRouter(flags))
   app.use('/api/health', healthRouter)
   app.use('/api', docsRouter)
   app.use('/api', (_request, _response, next) => {

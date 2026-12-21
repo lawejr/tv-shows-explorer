@@ -15,17 +15,33 @@ export function ShowItem(props: Props) {
         aria-pressed={props.selected}
         onClick={presenter.onClick}
       >
-        <span className={styles["vhs-spine"]} aria-hidden="true">
-          {props.show.title}
-        </span>
-        <span className={styles["vhs-front"]}>
-          <Poster key={props.show.poster} src={props.show.poster} alt="" className={styles.poster} />
-          <span className={styles["vhs-format"]}>
-            Vhs
-            <b>Стерео</b>
+        {props.bluRay ? (
+          <span className={styles.cover}>
+            <span className={styles.format} aria-hidden="true">
+              Blu-ray
+            </span>
+            <Poster key={props.show.poster} src={props.show.poster} alt="" className={styles.artwork} />
+            <strong className={styles.title}>{props.show.title}</strong>
+            <span className={styles.details}>
+              <span>{presenter.tag}</span>
+              <span>{presenter.rating}</span>
+            </span>
           </span>
-        </span>
-        <span className={styles["tape-tag"]}>{presenter.tag}</span>
+        ) : (
+          <>
+            <span className={styles["vhs-spine"]} aria-hidden="true">
+              {props.show.title}
+            </span>
+            <span className={styles["vhs-front"]}>
+              <Poster key={props.show.poster} src={props.show.poster} alt="" className={styles.poster} />
+              <span className={styles["vhs-format"]}>
+                Vhs
+                <b>Стерео</b>
+              </span>
+            </span>
+            <span className={styles["tape-tag"]}>{presenter.tag}</span>
+          </>
+        )}
       </button>
       <button
         type="button"

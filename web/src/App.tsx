@@ -1,9 +1,10 @@
 import { Navigate, Route, Routes } from "react-router";
+import { DeveloperPanel } from "./DeveloperPanel";
 import { usePresenter } from "./logic/usePresenter";
 import { ShowsExplorer } from "./ShowsExplorer";
 
 export default function App() {
-  const { verificationFailed, onRetrySession } = usePresenter();
+  const { showDeveloperPanel, verificationFailed, onRetrySession } = usePresenter();
 
   return (
     <>
@@ -16,6 +17,7 @@ export default function App() {
         <Route path="/" element={<ShowsExplorer />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      {showDeveloperPanel && <DeveloperPanel />}
     </>
   );
 }

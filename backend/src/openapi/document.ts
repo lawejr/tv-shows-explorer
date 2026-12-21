@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { showSchema } from '../models/show.js'
 import { searchShowsResponseSchema } from '../tasks/searchShows/response.js'
 import { favoritesResponseSchema } from '../tasks/favorites/index.js'
+import { flagBody, flagParams, flagQuery } from '../tasks/featureFlags/index.js'
 
 extendZodWithOpenApi(z)
 
@@ -209,6 +210,49 @@ registry.registerPath({
     200: {
       description: 'Процесс сервера работает',
       content: { 'application/json': { schema: healthResponseSchema } },
+    },
+  },
+})
+
+const flagsResponse = {
+  description: 'Текущие значения флагов для всех пользователей',
+  content: { 'application/json': { schema: z.record(z.string(), z.boolean()) } },
+}
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/feature-flags',
+  summary: 'Получить флаги',
+  responses: { 200: flagsResponse },
+})
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/feature-flags/{name}',
+  summary: 'Установить значение флага для всех пользователей',
+  request: { params: flagParams, query: flagQuery },
+  responses: {
+    200: flagsResponse,
+    400: {
+      description: 'Некорректное имя или значение флага',
+      content: { 'application/json': { schema: errorSchema } },
+    },
+  },
+})
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/feature-flags/{name}',
+  summary: 'Установить значение флага для всех пользователей',
+  request: {
+    params: flagParams,
+    body: { required: true, content: { 'application/json': { schema: flagBody } } },
+  },
+  responses: {
+    200: flagsResponse,
+    400: {
+      description: 'Некорректное имя или значение флага',
+      content: { 'application/json': { schema: errorSchema } },
     },
   },
 })
