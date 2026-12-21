@@ -462,7 +462,7 @@ Presenter берёт признаки загрузки и ошибки запр�
 сбрасывает страницу на первую.
 
 Доступ к `localStorage` и `sessionStorage` выполняй через
-[`core/browserStorage.ts`](../web/src/core/browserStorage.ts). При ошибке
+[`libs/browserStorage`](../web/src/libs/browserStorage/index.ts). При ошибке
 браузерного хранилища обёртка сохраняет актуальное значение в памяти страницы.
 
 ### Сессия и персональный кэш

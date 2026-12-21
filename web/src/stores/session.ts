@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { safeSessionStorage } from "@/core/browserStorage";
+import { safeSessionStorage } from "@/libs/browserStorage";
 
 const storageKey = "tv-shows-explorer.session";
 

@@ -1,54 +1,44 @@
-import { useCallback, useLayoutEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import type { AnimationEvent } from "react";
 import type { ToastNotification } from "@/models/toast";
 import styles from "../styles.module.css";
+import { useToastPosition } from "./hooks/useToastPosition";
 
 export interface Props {
   notification: ToastNotification;
   layoutVersion: string;
-  onAction: () => void;
+  onDismiss: (id: number) => void;
   onExitComplete: () => void;
 }
 
 export function usePresenter(props: Props) {
-  const elementRef = useRef<HTMLDivElement | null>(null);
-  const topRef = useRef<number | null>(null);
-  const setElement = useCallback((element: HTMLDivElement | null) => {
-    elementRef.current = element;
-  }, []);
+  const { notification, onDismiss } = props;
+  const { id, durationMs, isExiting, action } = notification;
+  const setElement = useToastPosition(props.layoutVersion, isExiting);
+  const actionUsedRef = useRef(false);
 
-  useLayoutEffect(() => {
-    const element = elementRef.current;
-    if (element === null || props.notification.isExiting) {
+  useEffect(() => {
+    if (isExiting) {
       return;
     }
+    const timer = window.setTimeout(() => onDismiss(id), durationMs);
+    return () => window.clearTimeout(timer);
+  }, [id, durationMs, isExiting, onDismiss]);
 
-    const top = element.getBoundingClientRect().top;
-    const motionIsReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (topRef.current !== null && topRef.current !== top && !motionIsReduced) {
-      element.animate(
-        [
-          {
-            transform: `translateY(${topRef.current - top}px)`,
-          },
-          {
-            transform: "translateY(0)",
-          },
-        ],
-        {
-          duration: 240,
-          easing: "ease-out",
-        },
-      );
+  function onAction() {
+    if (!action || actionUsedRef.current || isExiting) {
+      return;
     }
-    topRef.current = top;
-  }, [props.layoutVersion, props.notification.isExiting]);
+    actionUsedRef.current = true;
+    action.onClick();
+    onDismiss(id);
+  }
 
   return {
     containerProps: {
       onAnimationEnd: (event: AnimationEvent<HTMLDivElement>) => {
         if (
-          props.notification.isExiting &&
+          isExiting &&
           event.target === event.currentTarget &&
           !event.nativeEvent.pseudoElement &&
           event.animationName === getComputedStyle(event.currentTarget).animationName
@@ -56,9 +46,9 @@ export function usePresenter(props: Props) {
           props.onExitComplete();
         }
       },
-      className: `${styles.toast} ${props.notification.isExiting ? styles.leaving : ""}`,
+      className: `${styles.toast} ${isExiting ? styles.leaving : ""}`,
     },
     setElement,
-    actionLabel: props.notification.action?.label,
+    action: action && { label: action.label, onClick: onAction },
   };
 }

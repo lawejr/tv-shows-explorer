@@ -1,6 +1,6 @@
 import { useCallback, useRef } from "react";
 import type { ChangeEvent, KeyboardEvent, SubmitEvent } from "react";
-import { useSearchInput } from "./useSearchInput";
+import { useSearchInput } from "./hooks/useSearchInput";
 
 export function usePresenter() {
   const { query, setQuery } = useSearchInput();
